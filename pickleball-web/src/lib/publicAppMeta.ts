@@ -1,5 +1,5 @@
 const DEFAULT_SITE_ORIGIN = 'https://www.bookadink.com';
-const CLUB_UNIVERSAL_LINK_ORIGIN = 'https://www.bookadink.com';
+const CLUB_UNIVERSAL_LINK_ORIGIN = 'https://bookadink.app';
 
 function normalizeOrigin(origin: string): string {
   return origin.endsWith('/') ? origin.slice(0, -1) : origin;
