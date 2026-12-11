@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { useAuthStore } from '@/stores/authStore';
 import { useClubStore } from '@/stores/clubStore';
 import { useMembershipStore } from '@/stores/membershipStore';
-import { Home, Search, Calendar, User, Shield, Bell, LogOut, ChevronDown, ChevronUp, Users, MapPin, Settings, HelpCircle, Newspaper, Plus } from 'lucide-react';
+import { Home, Search, Calendar, User, Shield, Bell, LogOut, ChevronDown, ChevronUp, Users, MapPin, Settings, HelpCircle, Plus } from 'lucide-react';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { Club } from '@/types/database';
 import { supabase } from '@/lib/supabase';
@@ -15,7 +15,6 @@ import { supabase } from '@/lib/supabase';
 const navItems = [
   { href: '/dashboard', label: 'Home', icon: Home },
   { href: '/dashboard/calendar', label: 'Calendar', icon: Calendar },
-  { href: '/dashboard/news', label: 'News', icon: Newspaper },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
