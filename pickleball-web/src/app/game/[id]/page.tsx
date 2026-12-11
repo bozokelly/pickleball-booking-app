@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { createPublicServerSupabase } from '@/lib/supabaseServerPublic';
-import { getAppleItunesMeta, getAppStoreUrl, getSiteOrigin } from '@/lib/publicAppMeta';
+import { getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getSiteOrigin } from '@/lib/publicAppMeta';
 
 type GamePublicData = {
   id: string;
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const club = game ? await fetchClubById(game.club_id) : null;
 
   const siteOrigin = getSiteOrigin();
-  const shareUrl = `${siteOrigin}/game/${normalizedId}`;
+  const shareUrl = `https://bookadink.com/games/${normalizedId}`;
   const title = game && club
     ? `${game.title} at ${club.name} — Book a Dink`
     : game
@@ -114,9 +114,9 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
     ? Math.max(0, game.max_spots - confirmedSpots)
     : null;
 
-  const siteOrigin = getSiteOrigin();
-  const shareUrl = `${siteOrigin}/game/${normalizedId}`;
+  const appUrl = `bookadink://game/${encodeURIComponent(normalizedId)}`;
   const appStoreUrl = getAppStoreUrl();
+  const googlePlayUrl = getGooglePlayUrl();
 
   return (
     <main className="min-h-screen bg-background">
@@ -138,7 +138,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
 
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <a
-                  href={shareUrl}
+                  href={appUrl}
                   className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary/90 transition-colors"
                 >
                   Open in App
@@ -149,7 +149,15 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
                 >
-                  Download Book a Dink
+                  Download for iPhone
+                </a>
+                <a
+                  href={googlePlayUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
+                >
+                  Download for Android
                 </a>
               </div>
 
