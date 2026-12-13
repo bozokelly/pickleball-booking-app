@@ -1,3 +1,4 @@
+import { publicLookup } from '@/lib/publicShare';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -21,14 +22,17 @@ type ClubVenueData = {
   country: string | null;
 };
 
-const fetchClub = cache(async (rawId: string): Promise<ClubPublicData | null> => {
+async function loadClub(rawId: string): Promise<ClubPublicData | null> {
   const id = rawId.toLowerCase();
   const supabase = createPublicServerSupabase();
-  const [{ data: club }, { data: venue }] = await Promise.all([
+  const [{ data: club, error }, { data: venue }] = await Promise.all([
     supabase
       .from('clubs')
       .select('id, name, description, image_url, venue_name, street_address, suburb, state, postcode, country')
       .eq('id', id)
+      .eq('is_published', true)
+      .is('closed_at', null)
+      .is('closure_state', null)
       .maybeSingle(),
     supabase
       .from('club_venues')
@@ -40,6 +44,7 @@ const fetchClub = cache(async (rawId: string): Promise<ClubPublicData | null> =>
       .maybeSingle(),
   ]);
 
+  if (error) throw error;
   if (!club) return null;
 
   const clubRow = club as RowWithLocation;
@@ -50,7 +55,9 @@ const fetchClub = cache(async (rawId: string): Promise<ClubPublicData | null> =>
     image_url: typeof clubRow.image_url === 'string' ? clubRow.image_url : null,
     locationLabel: formatLocationLabel((venue as ClubVenueData | null) || clubRow),
   };
-});
+}
+
+const fetchClub = cache((id: string) => publicLookup(id, () => loadClub(id)));
 
 const fetchMemberCount = cache(async (rawId: string): Promise<number | null> => {
   const id = rawId.toLowerCase();
@@ -77,7 +84,7 @@ function formatLocationLabel(row: ClubVenueData | RowWithLocation | null): strin
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const normalizedId = id.toLowerCase();
-  const club = await fetchClub(normalizedId);
+  const { data: club } = await fetchClub(normalizedId);
 
   const siteOrigin = getSiteOrigin();
   const shareUrl = getClubUniversalLink(normalizedId);
@@ -110,10 +117,8 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const normalizedId = id.toLowerCase();
 
-  const [club, memberCount] = await Promise.all([
-    fetchClub(normalizedId),
-    fetchMemberCount(normalizedId),
-  ]);
+  const { data: club, retry } = await fetchClub(normalizedId);
+  const memberCount = club ? await fetchMemberCount(normalizedId).catch(() => null) : null;
 
   const appUrl = `bookadink://club/${encodeURIComponent(normalizedId)}`;
   const appStoreUrl = getAppStoreUrl();
@@ -125,7 +130,7 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
         <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-sm">
           <p className="text-xs font-semibold tracking-wide uppercase text-primary mb-3">Bookadink</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">
-            {club?.name || 'Club not found'}
+            {club?.name || (retry ? 'Temporarily unavailable' : 'Club unavailable')}
           </h1>
 
           {club ? (
@@ -168,6 +173,11 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
                 </Link>
               </div>
             </>
+          ) : retry ? (
+            <div className="mt-6">
+              <p role="status">We couldn’t load this club. Please try again.</p>
+              <a className="inline-block mt-4 font-semibold text-primary underline" href={`/club/${normalizedId}`}>Try again</a>
+            </div>
           ) : (
             <div className="mt-6">
               <p className="text-sm text-text-secondary">This club link may be invalid or no longer available.</p>

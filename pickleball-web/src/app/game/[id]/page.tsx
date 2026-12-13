@@ -1,3 +1,4 @@
+import { publicLookup, availableSpots, venueTime } from '@/lib/publicShare';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -9,75 +10,36 @@ type GamePublicData = {
   title: string;
   date_time: string;
   game_format: string;
-  max_spots: number;
-  club_id: string;
-};
-
-type ClubNameData = {
-  id: string;
-  name: string;
+  club_name: string;
   image_url: string | null;
+  timezone: string | null;
+  spots_remaining: number | null;
 };
 
-const fetchGame = cache(async (rawId: string): Promise<GamePublicData | null> => {
-  const id = rawId.toLowerCase();
-  const supabase = createPublicServerSupabase();
-  const { data } = await supabase
-    .from('games')
-    .select('id, title, date_time, game_format, max_spots, club_id')
-    .eq('id', id)
-    .maybeSingle();
-  return (data as GamePublicData | null) || null;
-});
-
-const fetchClubById = cache(async (clubId: string): Promise<ClubNameData | null> => {
-  const supabase = createPublicServerSupabase();
-  const { data } = await supabase
-    .from('clubs')
-    .select('id, name, image_url')
-    .eq('id', clubId.toLowerCase())
-    .maybeSingle();
-  return (data as ClubNameData | null) || null;
-});
-
-const fetchConfirmedSpots = cache(async (gameId: string): Promise<number | null> => {
-  const supabase = createPublicServerSupabase();
-  const { count } = await supabase
-    .from('bookings')
-    .select('id', { count: 'exact', head: true })
-    .eq('game_id', gameId.toLowerCase())
-    .eq('status', 'confirmed');
-  return typeof count === 'number' ? count : null;
-});
-
-function formatGameDate(dateTime: string): string {
-  const dt = new Date(dateTime);
-  return new Intl.DateTimeFormat('en-AU', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(dt);
-}
+const fetchGame = cache((id: string) => publicLookup<GamePublicData>(id, async () => {
+  const { data, error } = await createPublicServerSupabase()
+    .rpc('public_game_summary', { p_game_id: id })
+    .maybeSingle<GamePublicData>();
+  if (error) throw error;
+  if (data && (data.id !== id || !data.title || !data.club_name || !data.game_format)) {
+    throw new Error('Invalid public game response');
+  }
+  return data;
+}));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const normalizedId = id.toLowerCase();
-  const game = await fetchGame(normalizedId);
-  const club = game ? await fetchClubById(game.club_id) : null;
+  const { data: game } = await fetchGame(normalizedId);
+  const time = game && venueTime(game.date_time, game.timezone);
 
   const siteOrigin = getSiteOrigin();
   const shareUrl = `https://bookadink.com/games/${normalizedId}`;
-  const title = game && club
-    ? `${game.title} at ${club.name} — Book a Dink`
-    : game
-      ? `${game.title} — Book a Dink`
-      : 'Game — Book a Dink';
+  const title = game ? `${game.title} at ${game.club_name} — Book a Dink` : 'Game — Book a Dink';
   const description = game
-    ? `${game.game_format.replace(/_/g, ' ')} game on ${formatGameDate(game.date_time)}${club ? ` at ${club.name}` : ''}.`
+    ? `${game.game_format.replace(/_/g, ' ')} game${time ? ' on ' + time : ''} at ${game.club_name}.`
     : 'View this game on Book a Dink.';
-  const imageUrl = club?.image_url || `${siteOrigin}/images/logo-wide.png`;
+  const imageUrl = game?.image_url || `${siteOrigin}/images/logo-wide.png`;
   const appleItunesMeta = getAppleItunesMeta(shareUrl);
 
   return {
@@ -104,15 +66,8 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const normalizedId = id.toLowerCase();
 
-  const game = await fetchGame(normalizedId);
-  const [club, confirmedSpots] = await Promise.all([
-    game ? fetchClubById(game.club_id) : Promise.resolve(null),
-    game ? fetchConfirmedSpots(game.id) : Promise.resolve(null),
-  ]);
-
-  const spotsRemaining = game && typeof confirmedSpots === 'number'
-    ? Math.max(0, game.max_spots - confirmedSpots)
-    : null;
+  const { data: game, retry } = await fetchGame(normalizedId);
+  const spotsRemaining = availableSpots(game?.spots_remaining);
 
   const appUrl = `bookadink://game/${encodeURIComponent(normalizedId)}`;
   const appStoreUrl = getAppStoreUrl();
@@ -124,15 +79,15 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
         <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-sm">
           <p className="text-xs font-semibold tracking-wide uppercase text-primary mb-3">Bookadink</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">
-            {game?.title || 'Game not found'}
+            {game?.title || (retry ? 'Temporarily unavailable' : 'Game unavailable')}
           </h1>
 
           {game ? (
             <>
               <div className="mt-4 space-y-2 text-sm text-text-secondary">
-                <p>Date: {formatGameDate(game.date_time)}</p>
+                <p>Date: {venueTime(game.date_time, game.timezone) ?? 'Venue time unavailable'}</p>
                 <p>Format: {game.game_format.replace(/_/g, ' ')}</p>
-                {club?.name && <p>Club: {club.name}</p>}
+                <p>Club: {game.club_name}</p>
                 {typeof spotsRemaining === 'number' && <p>Spots remaining: {spotsRemaining}</p>}
               </div>
 
@@ -168,6 +123,11 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                 </Link>
               </div>
             </>
+          ) : retry ? (
+            <div className="mt-6">
+              <p role="status">We couldn’t load this game. Please try again.</p>
+              <a className="inline-block mt-4 font-semibold text-primary underline" href={`/game/${normalizedId}`}>Try again</a>
+            </div>
           ) : (
             <div className="mt-6">
               <p className="text-sm text-text-secondary">This game link may be invalid or no longer available.</p>
