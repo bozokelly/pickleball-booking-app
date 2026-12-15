@@ -27,7 +27,7 @@ type DeletionRequestView = {
 export default async function AdminPage({ searchParams }: PageProps) {
   const params = searchParams ? await searchParams : {};
   const admin = await getBusinessAdmin();
-  const deletionActionNotice = deletionNotice(params.deletionAction, params.message);
+  const deletionActionNotice = deletionNotice(params.deletionAction);
   const deletionQueue = admin.allowed
     ? await loadDeletionRequests()
     : {
@@ -44,7 +44,7 @@ export default async function AdminPage({ searchParams }: PageProps) {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-text-tertiary">Compliance</p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-text-primary">Account deletion requests</h2>
             <p className="mt-1 text-sm leading-5 text-text-secondary">
-              Review account deletion requests, resolve club ownership if needed, and process server-side de-identification.
+              Review requests and check the current worker status.
             </p>
           </div>
 
@@ -83,7 +83,7 @@ async function loadDeletionRequests() {
   if (!supabaseAdmin) {
     return {
       configured: false,
-      empty: 'Set SUPABASE_SERVICE_ROLE_KEY for the command centre to view and process deletion requests.',
+      empty: 'Set SUPABASE_SERVICE_ROLE_KEY for the command centre to view and review deletion requests.',
       requests: [] as DeletionRequestView[],
     };
   }
@@ -182,7 +182,7 @@ function DeletionRequestsPanel({
                       />
                     </label>
                     <button className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-black">
-                      Process de-identification
+                      Save review
                     </button>
                   </form>
                 ) : (
@@ -190,8 +190,8 @@ function DeletionRequestsPanel({
                     <p className="text-xs font-semibold text-text-primary">{request.canProcess ? 'Read-only access' : 'No action available'}</p>
                     <p className="text-xs leading-4 text-text-secondary">
                       {request.canProcess
-                        ? 'Owner or ops access is required to process deletion requests.'
-                        : 'Only pending or admin-review requests can be processed.'}
+                        ? 'Owner or ops access is required to review deletion requests.'
+                        : 'Only pending or admin-review requests can be reviewed.'}
                     </p>
                   </div>
                 )}
@@ -222,32 +222,27 @@ function Mono({ value }: { value: string }) {
   );
 }
 
-function deletionNotice(rawAction: string | undefined, message: string | undefined): { title: string; detail: string; tone: 'good' | 'warn' | 'bad' } | null {
+function deletionNotice(rawAction: string | undefined): { title: string; detail: string; tone: 'good' | 'warn' | 'bad' } | null {
   if (!rawAction) return null;
   const notices: Record<string, { title: string; detail: string; tone: 'good' | 'warn' | 'bad' }> = {
-    completed: {
-      title: 'Deletion request processed',
-      detail: 'The profile was de-identified, safe references were cleared, sessions were revoked, and retained records remain for audit/legal purposes.',
+    reviewed: {
+      title: 'Review saved',
+      detail: 'The deletion status is unchanged. Only the authorised worker can advance a request.',
       tone: 'good',
     },
-    requires_admin_review: {
-      title: 'Admin review still required',
-      detail: 'The user still owns or administers a club. Resolve club ownership before processing the deletion request.',
+    review_failed: {
+      title: 'Review could not be confirmed',
+      detail: 'Refresh the queue and check the request status before retrying.',
       tone: 'warn',
-    },
-    failed: {
-      title: 'Deletion processing failed',
-      detail: message || 'The processor returned an error. Review the request error message and try again after resolving the issue.',
-      tone: 'bad',
     },
     missing_service_role: {
       title: 'Service role key missing',
-      detail: 'Set SUPABASE_SERVICE_ROLE_KEY in the website environment before command centre can process deletion requests.',
+      detail: 'Set SUPABASE_SERVICE_ROLE_KEY in the website environment before command centre can review deletion requests.',
       tone: 'warn',
     },
     support_read_only: {
       title: 'Read-only admin role',
-      detail: 'Support admins can view deletion requests but owner or ops access is required to process them.',
+      detail: 'Support admins can view deletion requests but owner or ops access is required to review them.',
       tone: 'warn',
     },
     denied: {

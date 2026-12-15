@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getAppleItunesMeta, getClubUniversalLink } from '@/lib/publicAppMeta';
+import { previewShareOrigin, getAppleItunesMeta, getClubUniversalLink } from '@/lib/publicAppMeta';
 import { generateMetadata as generateClubMetadata } from '../../club/[id]/page';
 
 type PageProps = {
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     generateClubMetadata({ params }),
   ]);
   const canonicalUrl = getClubUniversalLink(id.toLowerCase());
-  const appleItunesMeta = getAppleItunesMeta(canonicalUrl);
+  const appleItunesMeta = previewShareOrigin() ? undefined : getAppleItunesMeta(canonicalUrl);
   let other = metadata.other;
 
   if (appleItunesMeta) {

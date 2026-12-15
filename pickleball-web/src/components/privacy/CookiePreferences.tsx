@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { Cookie, X } from 'lucide-react';
@@ -18,6 +19,8 @@ type StoredPreferences = {
 };
 
 export function CookiePreferences() {
+  const path = usePathname();
+  const inlineControl = path === '/' || path === '/waitlist';
   const storedValue = useSyncExternalStore(
     subscribeToPreferenceChanges,
     readStoredValue,
@@ -60,7 +63,7 @@ export function CookiePreferences() {
       {!preferences ? (
         <section
           aria-label="Cookie notice"
-          className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-4xl rounded-[1.5rem] border border-[#101214]/12 bg-white/96 p-5 text-[#101214] shadow-[0_24px_90px_rgba(16,18,20,0.24)] backdrop-blur-xl sm:inset-x-5 sm:p-6"
+          className="fixed inset-x-3 bottom-3 z-[100] max-h-[85dvh] overflow-y-auto mx-auto max-w-4xl rounded-[1.5rem] border border-[#101214]/12 bg-white/96 p-5 text-[#101214] shadow-[0_24px_90px_rgba(16,18,20,0.24)] backdrop-blur-xl sm:inset-x-5 sm:p-6"
         >
           <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="flex gap-4">
@@ -70,7 +73,7 @@ export function CookiePreferences() {
               <div>
                 <h2 className="text-base font-semibold">Your cookie choices</h2>
                 <p className="mt-1 text-sm leading-6 text-[#5D6470]">
-                  BookaDink currently uses only essential sign-in cookies. We do not load analytics or marketing cookies. Your choice is saved in this browser.{' '}
+                  Book a Dink uses essential sign-in cookies only. Analytics and marketing cookies are off. We save your choice in this browser.{' '}
                   <Link href="/privacy" className="font-semibold text-[#3F6500] underline underline-offset-2">Learn more</Link>
                 </p>
               </div>
@@ -92,7 +95,9 @@ export function CookiePreferences() {
         <button
           type="button"
           onClick={openPreferences}
-          className="fixed bottom-3 left-3 z-[90] inline-flex h-10 items-center gap-2 rounded-xl border border-[#101214]/12 bg-white/94 px-3 text-xs font-semibold text-[#4D5662] shadow-md backdrop-blur transition hover:text-[#101214] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#101214] sm:bottom-5 sm:left-5"
+          className={inlineControl
+            ? 'flex w-full items-center justify-center gap-2 bg-[#FBF6EC] px-5 py-5 text-sm font-medium text-[#44494e] underline underline-offset-4 focus-visible:-outline-offset-4'
+            : 'fixed bottom-3 left-3 z-[90] inline-flex h-10 items-center gap-2 rounded-xl border border-[#101214]/12 bg-white/94 px-3 text-xs font-semibold text-[#4D5662] shadow-md backdrop-blur transition hover:text-[#101214] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#101214] sm:bottom-5 sm:left-5'}
         >
           <Cookie className="h-4 w-4" aria-hidden="true" />
           Cookie preferences
@@ -121,13 +126,13 @@ export function CookiePreferences() {
           </div>
 
           <p className="mt-4 text-sm leading-6 text-[#5D6470]">
-            There are no optional analytics or marketing cookies to enable today. If that changes, BookaDink will ask again before loading them.
+            There are no optional analytics or marketing cookies to enable today. If that changes, Book a Dink will ask again before loading them.
           </p>
 
           <div className="mt-6 space-y-3">
             <PreferenceRow title="Essential" description="Used for secure sign-in sessions and core website operation." active status="Always active" />
-            <PreferenceRow title="Analytics" description="BookaDink does not currently use analytics cookies." active={false} status="Not in use" />
-            <PreferenceRow title="Marketing" description="BookaDink does not currently use advertising or marketing cookies." active={false} status="Not in use" />
+            <PreferenceRow title="Analytics" description="Book a Dink does not currently use analytics cookies." active={false} status="Not in use" />
+            <PreferenceRow title="Marketing" description="Book a Dink does not currently use advertising or marketing cookies." active={false} status="Not in use" />
           </div>
 
           <div className="mt-6 grid gap-2 sm:grid-cols-2">

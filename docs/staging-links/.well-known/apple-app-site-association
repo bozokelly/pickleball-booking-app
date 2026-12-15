@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "NHFZ8ACDU6.com.bookadink.app.staging"
+        ],
+        "components": [
+          {
+            "/": "/c/*"
+          },
+          {
+            "/": "/games/*"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -150,7 +150,7 @@ export default async function AdminPage({ searchParams }: PageProps) {
   const params = searchParams ? await searchParams : {};
   const query = (params.q || '').trim();
   const activeTab = normalizeTab(params.tab);
-  const deletionActionNotice = deletionNotice(params.deletionAction, params.message);
+  const deletionActionNotice = deletionNotice(params.deletionAction);
   const operatorActionNotice = adminActionNotice(params.adminAction, params.adminMessage);
   const admin = await requireBusinessAdmin();
 
@@ -660,7 +660,7 @@ async function loadAdminDashboard(supabase: Awaited<ReturnType<typeof import('@/
     safeRows('club_subscriptions', () => adminReader.from('club_subscriptions').select('*').limit(500), true, 500),
     supabaseAdmin
       ? safeRows('account_deletion_requests', () => supabaseAdmin.from('account_deletion_requests').select('*').order('requested_at', { ascending: false }).limit(100), true, 100)
-      : unconfiguredRows('account_deletion_requests', 'Set SUPABASE_SERVICE_ROLE_KEY for the command centre to view and process deletion requests.', 100),
+      : unconfiguredRows('account_deletion_requests', 'Set SUPABASE_SERVICE_ROLE_KEY for the command centre to view and review deletion requests.', 100),
     safeRows('legal_documents', () => adminReader.from('legal_documents').select('*').order('created_at', { ascending: false }).limit(20), true, 20),
     safeRows('club_venues', () => adminReader.from('club_venues').select('*').limit(500), true, 500),
     supabaseAdmin
@@ -1754,7 +1754,7 @@ async function loadAdminDashboard(supabase: Awaited<ReturnType<typeof import('@/
         rows: [
           ['Contact email', 'support@bookadink.com', 'active'],
           ['Support inbox', 'manual review', 'no support ticket table is wired in this admin phase'],
-          ['Deletion processor', deletionRequestsResult.configured ? 'available' : 'not configured', deletionRequestsResult.configured ? 'owner/ops can process from this queue' : 'requires service-role configuration'],
+          ['Deletion queue', deletionRequestsResult.configured ? 'available' : 'not configured', deletionRequestsResult.configured ? 'owner/ops can record reviews' : 'requires service-role configuration'],
         ],
       },
     },
@@ -1826,35 +1826,27 @@ function normalizeTab(raw: string | undefined): AdminTab {
 
 function deletionNotice(
   rawAction: string | undefined,
-  rawMessage: string | undefined,
 ): { title: string; detail: string; tone: 'good' | 'warn' | 'bad' } | null {
   if (!rawAction) return null;
-  const message = rawMessage || '';
   const notices: Record<string, { title: string; detail: string; tone: 'good' | 'warn' | 'bad' }> = {
-    completed: {
-      title: 'Deletion request processed',
-      detail:
-        'The profile was de-identified, safe references were cleared, sessions were revoked, and retained records remain for audit/legal purposes.',
+    reviewed: {
+      title: 'Review saved',
+      detail: 'The deletion status is unchanged. Only the authorised worker can advance a request.',
       tone: 'good',
     },
-    requires_admin_review: {
-      title: 'Admin review still required',
-      detail: 'The user still owns or administers a club. Resolve club ownership before processing the deletion request.',
+    review_failed: {
+      title: 'Review could not be confirmed',
+      detail: 'Refresh the queue and check the request status before retrying.',
       tone: 'warn',
-    },
-    failed: {
-      title: 'Deletion processing failed',
-      detail: message || 'The processor returned an error. Review the request error message and try again after resolving the issue.',
-      tone: 'bad',
     },
     missing_service_role: {
       title: 'Service role key missing',
-      detail: 'Set SUPABASE_SERVICE_ROLE_KEY in the website environment before command centre can process deletion requests.',
+      detail: 'Set SUPABASE_SERVICE_ROLE_KEY in the website environment before command centre can review deletion requests.',
       tone: 'warn',
     },
     support_read_only: {
       title: 'Read-only admin role',
-      detail: 'Support admins can view deletion requests but owner or ops access is required to process them.',
+      detail: 'Support admins can view deletion requests but owner or ops access is required to review them.',
       tone: 'warn',
     },
     denied: {
@@ -2661,7 +2653,7 @@ function DeletionRequestsPanel({
           <div>
             <h3 className="text-sm font-semibold text-text-primary">Account deletion requests</h3>
             <p className="mt-1 text-xs leading-4 text-text-secondary">
-              Review user requests, resolve club ownership when required, then run the service-role de-identification processor.
+              Review requests and check the current worker status.
             </p>
           </div>
           <StatusPill label={configured ? 'available' : 'not configured'} tone={configured ? 'good' : 'neutral'} />
@@ -2724,23 +2716,23 @@ function DeletionRequestsPanel({
                       />
                     </label>
                     <button className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-black">
-                      Process de-identification
+                      Save review
                     </button>
                     <p className="text-[11px] leading-4 text-text-tertiary">
-                      Does not hard-delete Auth. Retained records stay for audit, payments, and legal needs.
+                      This records a review only. It does not start or complete deletion.
                     </p>
                   </form>
                 ) : (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-text-primary">
-                      {request.canProcess ? 'Processing requires owner/ops' : 'Not processable'}
+                      {request.canProcess ? 'Review requires owner/ops' : 'Read only'}
                     </p>
                     <p className="text-xs leading-4 text-text-secondary">
                       {request.canProcess
-                        ? 'Support can add notes and mark reviewed below; owner or ops access is required to run the processor.'
+                        ? 'Support can add notes and mark reviewed below; owner or ops access is required to record a review.'
                         : request.status === 'requires_admin_review'
-                          ? 'The user still owns or administers a club — resolve ownership first, then process.'
-                          : 'Only pending or admin-review requests can be processed. Completed, rejected, cancelled, and failed requests are status records.'}
+                          ? 'Check the review reason.'
+                          : 'Only pending or admin-review requests can be reviewed. Completed, rejected, cancelled, and failed requests are status records.'}
                     </p>
                   </div>
                 )}

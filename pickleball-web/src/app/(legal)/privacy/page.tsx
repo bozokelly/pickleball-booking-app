@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro="This policy explains what Bookadink collects, how it is used, and the choices available to players and clubs."
+      intro="This policy explains what Book a Dink collects, how it is used, and the choices available to players and clubs."
       sections={privacySections}
     />
   );
