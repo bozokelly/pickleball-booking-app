@@ -17,7 +17,10 @@ import {
   Zap,
 } from 'lucide-react';
 
-const contactEmail = 'bozokelly@gmail.com';
+import { getAppStoreUrl, getGooglePlayUrl, previewShareOrigin } from '@/lib/publicAppMeta';
+import { ProductFilm } from '@/components/ProductFilm';
+
+const contactEmail = 'support@bookadink.com';
 const mailto = (subject: string) => `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
 
 const featureCards = [
@@ -58,7 +61,7 @@ const playerBenefits = [
   'Join waitlists and never miss a spot',
   'Chat with your club and fellow players',
   'Track results and climb leaderboards',
-  'Secure payments in one tap',
+  'Pay in the app at participating clubs',
 ];
 
 const clubBenefits = [
@@ -136,7 +139,7 @@ const steps = [
 const pricing = [
   {
     name: 'Free',
-    price: '$0',
+    price: 'A$0',
     tagline: 'A simple way to bring your club online.',
     description: 'For small clubs getting started.',
     limits: ['Up to 3 active sessions', 'Up to 20 club members'],
@@ -148,22 +151,22 @@ const pricing = [
       'Automatic waitlist promotion',
       'Member-only and priority booking controls',
       'Session reminders and announcements',
-      'Club chat, posts, and reviews',
+      'Club chat and announcements',
       'Venue, owner, and admin tools',
-      'Manual payments only — no in-app checkout',
+      'Manual payments only',
     ],
   },
   {
     name: 'Starter',
-    price: '$19',
+    price: 'A$29',
     tagline: 'Start taking payments and reduce manual admin.',
     description: 'For clubs running regular paid sessions.',
     limits: ['Up to 10 active sessions', 'Up to 100 club members'],
     tone: 'bg-[#FFF8EC]',
     points: [
-      'Everything in Free',
+      'Free plan features plus in-app checkout',
       'Paid session support',
-      'Card and Apple Pay checkout',
+      'Card checkout after payment setup',
       'Club payout onboarding',
       'Payment setup and admin controls',
       'Club credits and cancellation credit workflows',
@@ -173,7 +176,7 @@ const pricing = [
   },
   {
     name: 'Pro',
-    price: '$49',
+    price: 'A$59',
     tagline: 'Built for clubs ready to scale with confidence.',
     description: 'For growing clubs that need advanced operations.',
     limits: ['Unlimited active sessions', 'Unlimited club members'],
@@ -190,7 +193,11 @@ const pricing = [
   },
 ];
 
+export const metadata = { alternates: { canonical: previewShareOrigin() ?? 'https://www.bookadink.com' } };
+
 export default function MarketingHomePage() {
+  const apple = getAppStoreUrl();
+  const android = getGooglePlayUrl();
   return (
     <main className="min-h-screen overflow-hidden bg-[#FBF6EC] text-[#101214]">
       <PublicNav />
@@ -207,26 +214,26 @@ export default function MarketingHomePage() {
           <div className="max-w-3xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#101214]/10 bg-white/70 px-3 py-1.5 text-sm font-semibold shadow-sm backdrop-blur">
               <Sparkles className="h-4 w-4 text-[#72B600]" />
-              The all-in-one pickleball app
+              For pickleball players and clubs
             </div>
             <h1 className="max-w-4xl text-5xl font-semibold leading-[0.95] tracking-normal text-[#101214] sm:text-6xl lg:text-7xl">
-              Pickleball bookings, waitlists, chat and payments, all in one app.
+              Pickleball, organised.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-[#5D6470] sm:text-xl">
-              Book a Dink helps players book games, join waitlists, chat with clubs, pay, track results, and stay updated. Clubs get the tools to run sessions without spreadsheet chaos.
+              Find your next game, book a spot and keep up with your club. Organisers can manage bookings, waitlists, payments and scores in one place.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
-                href="/waitlist"
+                href={apple}
                 className="inline-flex h-[52px] items-center justify-center rounded-2xl bg-[#101214] px-6 text-base font-semibold text-white shadow-[0_18px_45px_rgba(16,18,20,0.22)] transition hover:-translate-y-0.5 hover:bg-black"
               >
-                Join the waitlist
+                {apple.startsWith('/') ? 'Join the iPhone waitlist' : 'Download for iPhone'}
               </Link>
               <a
-                href={mailto('Book a Dink Android beta access')}
+                href={android}
                 className="inline-flex h-[52px] items-center justify-center rounded-2xl border border-[#101214]/12 bg-white px-6 text-base font-semibold text-[#101214] shadow-sm transition hover:-translate-y-0.5 hover:border-[#101214]/30"
               >
-                Get it on Android
+                {android.startsWith('/') ? 'Join the Android waitlist' : 'Download for Android'}
               </a>
               <a
                 href="#clubs"
@@ -240,11 +247,11 @@ export default function MarketingHomePage() {
               {[
                 ['Players', 'Book, chat, play'],
                 ['Clubs', 'Manage every session'],
-                ['Payments', 'Powered by Stripe'],
+                ['Payments', 'At eligible clubs'],
               ].map(([label, copy]) => (
                 <div key={label} className="rounded-2xl border border-[#101214]/10 bg-white/65 p-3 shadow-sm backdrop-blur">
                   <p className="text-sm font-semibold text-[#101214]">{label}</p>
-                  <p className="mt-1 text-xs leading-4 text-[#727985]">{copy}</p>
+                  <p className="mt-1 text-xs leading-4 text-[#505A66]">{copy}</p>
                 </div>
               ))}
             </div>
@@ -261,13 +268,11 @@ export default function MarketingHomePage() {
               className="absolute right-[3%] top-24 z-30 w-[54%] max-w-[300px] rotate-[6deg]"
               image="/images/app/booking-confirmed.png"
               alt="Booking confirmation screen"
-              priority
             />
             <PhoneMockup
               className="absolute bottom-0 left-[23%] z-10 w-[55%] max-w-[310px] rotate-[2deg]"
               image="/images/app/enter-score.png"
               alt="Enter score screen"
-              priority
             />
             <div className="absolute bottom-16 right-0 z-40 hidden rounded-3xl border border-[#101214]/10 bg-white/90 p-4 shadow-[0_20px_60px_rgba(16,18,20,0.18)] backdrop-blur sm:block">
               <div className="flex items-center gap-3">
@@ -276,13 +281,14 @@ export default function MarketingHomePage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold">Bookings confirmed</p>
-                  <p className="text-xs text-[#727985]">Waitlists, payments and reminders included</p>
+                  <p className="text-xs text-[#505A66]">Waitlists, payments and reminders included</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
+      <ProductFilm />
 
       <section id="features" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-18">
         <div className="rounded-[2rem] border border-[#101214]/10 bg-white/80 p-4 shadow-[0_20px_80px_rgba(16,18,20,0.07)] backdrop-blur">
@@ -295,7 +301,7 @@ export default function MarketingHomePage() {
                     <Icon className="h-5 w-5 text-[#101214]" />
                   </div>
                   <h2 className="text-base font-semibold">{feature.title}</h2>
-                  <p className="mt-2 text-sm leading-5 text-[#66707C]">{feature.copy}</p>
+                  <p className="mt-2 text-sm leading-5 text-[#535D68]">{feature.copy}</p>
                 </div>
               );
             })}
@@ -307,7 +313,7 @@ export default function MarketingHomePage() {
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#7A8190]">For every court</p>
           <h2 className="mt-3 text-4xl font-semibold tracking-normal sm:text-5xl">Built for players and clubs</h2>
-          <p className="mt-4 text-lg leading-8 text-[#66707C]">
+          <p className="mt-4 text-lg leading-8 text-[#535D68]">
             The player experience and the organiser tools belong in the same place. Book a Dink keeps the whole club loop connected.
           </p>
         </div>
@@ -362,7 +368,7 @@ export default function MarketingHomePage() {
                       <Icon className="h-5 w-5 text-[#101214]" />
                     </div>
                     <h3 className="text-lg font-semibold leading-6">{card.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-[#66707C]">{card.copy}</p>
+                    <p className="mt-3 text-sm leading-6 text-[#535D68]">{card.copy}</p>
                   </div>
                 );
               })}
@@ -376,7 +382,7 @@ export default function MarketingHomePage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#7A8190]">Club toolkit</p>
-                    <p className="text-sm text-[#66707C]">The workflows clubs ask for as they grow.</p>
+                    <p className="text-sm text-[#535D68]">The workflows clubs ask for as they grow.</p>
                   </div>
                 </div>
                 <div className="grid gap-2">
@@ -391,7 +397,7 @@ export default function MarketingHomePage() {
 
               <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-[#101214]/10 bg-[#F2FFE1] p-5 shadow-sm">
                 <div className="relative z-10 max-w-xs">
-                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#66707C]">Admin view</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#535D68]">Admin view</p>
                   <h3 className="mt-2 text-2xl font-semibold tracking-normal">Analytics and operations in the same club flow.</h3>
                 </div>
                 <PhoneMockup
@@ -453,7 +459,7 @@ export default function MarketingHomePage() {
                     <span className="text-sm font-semibold text-[#A6ADB7]">{String(index + 1).padStart(2, '0')}</span>
                   </div>
                   <h3 className="text-xl font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#66707C]">{step.copy}</p>
+                  <p className="mt-2 text-sm leading-6 text-[#535D68]">{step.copy}</p>
                 </div>
               );
             })}
@@ -461,18 +467,18 @@ export default function MarketingHomePage() {
         </div>
       </section>
 
-      <section id="pricing" className="border-y border-[#101214]/10 bg-white/70 py-16 sm:py-20">
+      <section id="pricing" style={{ scrollMarginTop: 90 }} className="border-y border-[#101214]/10 bg-white/70 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#7A8190]">Club access</p>
-              <h2 className="mt-3 text-4xl font-semibold tracking-normal sm:text-5xl">Plans for clubs as they grow.</h2>
+              <h2 className="mt-3 text-4xl font-semibold tracking-normal sm:text-5xl">Club plans at launch</h2>
             </div>
             <a
-              href={mailto('Book a Dink club access')}
+              href="/waitlist"
               className="inline-flex h-12 items-center justify-center rounded-2xl bg-[#101214] px-6 text-base font-semibold text-white transition hover:bg-black"
             >
-              Contact us about club access
+              Join the launch waitlist
             </a>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -493,14 +499,14 @@ export default function MarketingHomePage() {
                 </div>
                 <div className="mt-5 flex items-baseline gap-1">
                   <span className="text-5xl font-semibold leading-none tracking-normal">{plan.price}</span>
-                  <span className="text-base font-semibold text-[#66707C]">/month</span>
+                  <span className="text-base font-semibold text-[#535D68]">/month</span>
                 </div>
                 <p className="mt-5 text-xl font-semibold leading-7 text-[#101214]">{plan.tagline}</p>
-                <p className="mt-3 text-sm leading-6 text-[#66707C]">{plan.description}</p>
+                <p className="mt-3 text-sm leading-6 text-[#535D68]">{plan.description}</p>
                 <div className="mt-8 h-px bg-[#101214]/10" />
 
                 <div className="mt-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A929C]">Limits</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#52606C]">Limits</p>
                   <ul className="mt-3 space-y-2">
                     {plan.limits.map((limit) => (
                       <li key={limit} className="flex gap-2 text-sm font-semibold leading-5 text-[#30353B]">
@@ -512,7 +518,7 @@ export default function MarketingHomePage() {
                 </div>
 
                 <div className="mt-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A929C]">Features</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#52606C]">Features</p>
                   <ul className="mt-3 space-y-2">
                     {plan.points.map((point) => (
                       <li key={point} className="flex gap-2 text-sm leading-5 text-[#30353B]">
@@ -535,7 +541,7 @@ export default function MarketingHomePage() {
               <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#C8FF2E]">Club owners</p>
               <h2 className="mt-3 max-w-3xl text-4xl font-semibold tracking-normal sm:text-5xl">Run a club? Let&apos;s grow together.</h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-white/62">
-                Book a Dink helps clubs save time, manage bookings, engage members, and grow their community.
+                Ask about running your first session, moving an existing club or setting up payments.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
@@ -581,10 +587,10 @@ function PublicNav() {
           <a href="#contact" className="transition hover:text-[#101214]">Contact</a>
         </nav>
         <a
-          href={mailto('Book a Dink club demo')}
+          href="#pricing"
           className="inline-flex h-11 items-center justify-center rounded-2xl bg-[#101214] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-black"
         >
-          Book club demo
+          Club pricing
         </a>
       </div>
     </header>
@@ -657,10 +663,10 @@ function SiteFooter() {
             <Image src="/images/app/bookadink-app-icon.png" alt="" width={44} height={44} className="rounded-xl" />
             <div>
               <p className="font-semibold">Book a Dink</p>
-              <p className="text-sm text-[#66707C]">Pickleball, organised</p>
+              <p className="text-sm text-[#535D68]">Pickleball, organised</p>
             </div>
           </Link>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-[#66707C]">
+          <p className="mt-4 max-w-sm text-sm leading-6 text-[#535D68]">
             A mobile-first booking, waitlist, chat, payment and club management app for pickleball players and organisers.
           </p>
         </div>
@@ -679,7 +685,7 @@ function SiteFooter() {
           title="Company"
           links={[
             ['Contact', '#contact'],
-            ['Club enquiries', mailto('Book a Dink club enquiry')],
+            ['Club administration', 'mailto:admin@bookadink.com'],
             [contactEmail, `mailto:${contactEmail}`],
           ]}
         />
@@ -693,7 +699,7 @@ function SiteFooter() {
         />
       </div>
       <div className="border-t border-[#101214]/10 px-5 py-5 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#66707C] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#535D68] sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {year} Book a Dink. All rights reserved.</p>
           <div className="flex gap-4">
             <Link href="/waitlist" className="transition hover:text-[#101214]">Waitlist</Link>
@@ -709,7 +715,7 @@ function SiteFooter() {
 function FooterGroup({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#8A929C]">{title}</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#52606C]">{title}</h2>
       <ul className="mt-4 space-y-3">
         {links.map(([label, href]) => (
           <li key={label}>

@@ -154,7 +154,7 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
                 >
                   Open in App
                 </a>
-                {!preview && (
+                {preview ? <Link href="/waitlist" className="underline">Join the launch waitlist</Link> : (
                   <>
                     <a
                       href={appStoreUrl}
@@ -162,7 +162,7 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
                     >
-                      Download for iPhone
+                      {appStoreUrl.startsWith('/') ? 'iPhone waitlist' : 'Download for iPhone'}
                     </a>
                     <a
                       href={googlePlayUrl}
@@ -170,7 +170,7 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
                     >
-                      Download for Android
+                      {googlePlayUrl.startsWith('/') ? 'Android waitlist' : 'Download for Android'}
                     </a>
                   </>
                 )}

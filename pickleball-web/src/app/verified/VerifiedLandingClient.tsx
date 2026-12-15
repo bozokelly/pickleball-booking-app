@@ -4,25 +4,27 @@ import Image from 'next/image';
 import { useCallback, useEffect } from 'react';
 
 type VerifiedLandingClientProps = {
+  staging: boolean;
   appStoreUrl: string;
   googlePlayUrl: string;
 };
 
 const APP_CALLBACK = 'bookadink://auth-callback';
 
-function currentAppCallback(): string {
+function currentAppCallback(staging: boolean): string {
   // Keep the Supabase callback payload intact for the app. It is never logged,
   // rendered, persisted, or included in analytics.
-  return `${APP_CALLBACK}${window.location.search}${window.location.hash}`;
+  return `${staging ? 'bookadink-staging://auth-callback' : APP_CALLBACK}${window.location.search}${window.location.hash}`;
 }
 
 export default function VerifiedLandingClient({
+  staging,
   appStoreUrl,
   googlePlayUrl,
 }: VerifiedLandingClientProps) {
   const openApp = useCallback(() => {
-    window.location.assign(currentAppCallback());
-  }, []);
+    window.location.assign(currentAppCallback(staging));
+  }, [staging]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -70,13 +72,13 @@ export default function VerifiedLandingClient({
             href={appStoreUrl}
             className="rounded-xl border border-[#dedfe3] px-3 py-3 text-sm font-semibold text-[#202226] transition hover:bg-[#f7f7f8]"
           >
-            App Store
+            {appStoreUrl.startsWith('/') ? 'iPhone waitlist' : 'App Store'}
           </a>
           <a
             href={googlePlayUrl}
             className="rounded-xl border border-[#dedfe3] px-3 py-3 text-sm font-semibold text-[#202226] transition hover:bg-[#f7f7f8]"
           >
-            Google Play
+            {googlePlayUrl.startsWith('/') ? 'Android waitlist' : 'Google Play'}
           </a>
         </div>
       </section>

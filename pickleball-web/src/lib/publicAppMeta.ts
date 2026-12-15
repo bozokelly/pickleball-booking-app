@@ -34,21 +34,18 @@ export function getAppStoreId(): string | null {
 }
 
 export function getAppStoreUrl(): string {
-  const appStoreId = getAppStoreId();
-  if (!appStoreId) return 'https://apps.apple.com';
-  return `https://apps.apple.com/app/id${appStoreId}`;
+  const id = getAppStoreId();
+  return !previewShareOrigin() && process.env.APPLE_STORE_VERIFIED === 'true' && id && /^\d+$/.test(id)
+    ? 'https://apps.apple.com/app/id' + id : '/waitlist?device=iphone';
 }
 
 export function getGooglePlayUrl(): string {
-  const configuredUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL?.trim();
-  if (configuredUrl) return configuredUrl;
-
-  const packageName = process.env.ANDROID_APP_PACKAGE?.trim() || 'com.bookadink.app';
-  return `https://play.google.com/store/apps/details?id=${encodeURIComponent(packageName)}`;
+  return !previewShareOrigin() && process.env.GOOGLE_PLAY_VERIFIED === 'true'
+    ? 'https://play.google.com/store/apps/details?id=com.bookadink.app' : '/waitlist?device=android';
 }
 
 export function getAppleItunesMeta(appArgumentUrl: string): string | undefined {
   const appStoreId = getAppStoreId();
-  if (!appStoreId) return undefined;
+  if (!appStoreId || getAppStoreUrl().startsWith('/')) return undefined;
   return `app-id=${appStoreId}, app-argument=${appArgumentUrl}`;
 }

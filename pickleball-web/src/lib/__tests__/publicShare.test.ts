@@ -21,6 +21,7 @@ describe('public game projection', () => {
     expect(html).toContain(time);
     expect(meta.description).toContain(time);
     expect(html).toContain('Spots remaining: 0');
+    expect(html).toContain('Fully booked');
     expect(rpc).toHaveBeenCalledWith('public_game_summary', { p_game_id: id });
   });
   it('distinguishes absent rows from outages without exposing provider errors', async () => {

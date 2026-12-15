@@ -224,6 +224,7 @@ export const privacySections: LegalSection[] = [
   {
     title: '9. How we use information',
     body: [
+      'If you join the launch waitlist, we store your first name, email, device choice, signup time, source and launch consent. We use these to notify you about availability and manage the launch list in Supabase and a restricted Google Sheet. We use a short-lived, keyed network identifier to limit abuse. To withdraw consent or request removal, email support@bookadink.com.',
       'We use information to create and manage accounts, operate bookings and waitlists, process credits, support payments, show nearby games, manage clubs and memberships, display ratings, send notifications, support chat and media features, handle reports, prevent misuse, debug issues, maintain security, improve reliability, and improve Bookadink.',
       'We may use aggregated or de-identified information for product improvement, club insights, activity trends, reliability monitoring, business reporting, and operational analytics.',
     ],

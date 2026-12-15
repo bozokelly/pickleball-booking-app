@@ -93,7 +93,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                 <p>Date: {venueTime(game.date_time, game.timezone) ?? 'Venue time unavailable'}</p>
                 <p>Format: {game.game_format.replace(/_/g, ' ')}</p>
                 <p>Club: {game.club_name}</p>
-                {typeof spotsRemaining === 'number' && <p>Spots remaining: {spotsRemaining}</p>}
+                {typeof spotsRemaining === 'number' && <p>Spots remaining: {spotsRemaining}{spotsRemaining === 0 && ' · Fully booked'}</p>}
               </div>
 
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
@@ -103,7 +103,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                 >
                   Open in App
                 </a>
-                {!preview && (
+                {preview ? <Link href="/waitlist" className="underline">Join the launch waitlist</Link> : (
                   <>
                     <a
                       href={appStoreUrl}
@@ -111,7 +111,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
                     >
-                      Download for iPhone
+                      {appStoreUrl.startsWith('/') ? 'iPhone waitlist' : 'Download for iPhone'}
                     </a>
                     <a
                       href={googlePlayUrl}
@@ -119,7 +119,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
                     >
-                      Download for Android
+                      {googlePlayUrl.startsWith('/') ? 'Android waitlist' : 'Download for Android'}
                     </a>
                   </>
                 )}

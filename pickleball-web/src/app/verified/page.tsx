@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getAppStoreUrl, getGooglePlayUrl } from '@/lib/publicAppMeta';
+import { getAppStoreUrl, getGooglePlayUrl, previewShareOrigin } from '@/lib/publicAppMeta';
 import VerifiedLandingClient from './VerifiedLandingClient';
 
 export const metadata: Metadata = {
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function VerifiedPage() {
   return (
     <VerifiedLandingClient
+      staging={Boolean(previewShareOrigin())}
       appStoreUrl={getAppStoreUrl()}
       googlePlayUrl={getGooglePlayUrl()}
     />

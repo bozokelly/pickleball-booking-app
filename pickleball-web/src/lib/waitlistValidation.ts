@@ -4,11 +4,13 @@ export const WAITLIST_EMAIL_MAX_LENGTH = 254;
 export type WaitlistSubmission = {
   name: string;
   email: string;
+  device: 'iphone' | 'android' | 'both';
+  consent: true;
 };
 
 export type WaitlistValidationResult =
   | { valid: true; value: WaitlistSubmission }
-  | { valid: false; field: 'name' | 'email'; message: string };
+  | { valid: false; field: keyof WaitlistSubmission; message: string };
 
 export function validateWaitlistSubmission(input: unknown): WaitlistValidationResult {
   if (!isRecord(input)) {
@@ -38,7 +40,14 @@ export function validateWaitlistSubmission(input: unknown): WaitlistValidationRe
     return { valid: false, field: 'email', message: 'Enter a valid email address.' };
   }
 
-  return { valid: true, value: { name, email } };
+  const device = input.device;
+  if (device !== 'iphone' && device !== 'android' && device !== 'both') {
+    return { valid: false, field: 'device', message: 'Choose iPhone, Android or both.' };
+  }
+  if (input.consent !== true) {
+    return { valid: false, field: 'consent', message: 'Please confirm you want a launch email.' };
+  }
+  return { valid: true, value: { name, email, device, consent: true } };
 }
 
 function normalizeName(value: unknown): string {

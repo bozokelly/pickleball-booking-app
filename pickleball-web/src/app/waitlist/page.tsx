@@ -1,3 +1,4 @@
+import { previewShareOrigin } from '@/lib/publicAppMeta';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -5,19 +6,19 @@ import { BellRing, CalendarCheck2, MessageCircleMore, Sparkles } from 'lucide-re
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
 
 export const metadata: Metadata = {
-  title: 'Join the BookaDink waitlist',
-  description: 'Join the BookaDink waitlist and be notified when the pickleball booking app is available to download.',
-  alternates: { canonical: 'https://www.bookadink.com/waitlist' },
+  title: 'Join the Book a Dink waitlist',
+  description: 'Join the Book a Dink waitlist and be notified when the pickleball booking app is available to download.',
+  alternates: { canonical: (previewShareOrigin() ?? 'https://www.bookadink.com') + '/waitlist' },
   openGraph: {
-    title: 'Join the BookaDink waitlist',
+    title: 'Join the Book a Dink waitlist',
     description: 'Pickleball bookings, waitlists, club chat and payments — all in one app.',
-    url: 'https://www.bookadink.com/waitlist',
+    url: (previewShareOrigin() ?? 'https://www.bookadink.com') + '/waitlist',
     images: [{ url: '/images/app/bookadink-app-icon.png', width: 1024, height: 1024 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Join the BookaDink waitlist',
-    description: 'Be first to know when BookaDink is ready to download.',
+    title: 'Join the Book a Dink waitlist',
+    description: 'Be first to know when Book a Dink is ready to download.',
     images: ['/images/app/bookadink-app-icon.png'],
   },
 };
@@ -25,10 +26,11 @@ export const metadata: Metadata = {
 const benefits = [
   { icon: CalendarCheck2, text: 'Find games and book your spot in seconds' },
   { icon: BellRing, text: 'Stay on top of waitlists, changes and reminders' },
-  { icon: MessageCircleMore, text: 'Keep up with your clubs and pickleball community' },
+  { icon: MessageCircleMore, text: 'Run club sessions, manage members and track payments' },
 ];
 
-export default function WaitlistPage() {
+export default async function WaitlistPage({ searchParams }: { searchParams: Promise<{ device?: string }> }) {
+  const { device } = await searchParams;
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#FBF6EC] text-[#101214]">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -59,10 +61,10 @@ export default function WaitlistPage() {
             Be first on court
           </div>
           <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-            Your next game starts with BookaDink.
+            Your next game starts with Book a Dink.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[#5D6470] sm:text-xl">
-            Book games, join smart waitlists, chat with your club and handle payments in one polished pickleball app.
+            Find local pickleball games or organise your own club sessions. Choose your device and we’ll email you when the app is available for it.
           </p>
 
           <div className="mt-9 grid max-w-2xl gap-3">
@@ -82,8 +84,8 @@ export default function WaitlistPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5D7E24]">Launch waitlist</p>
             <h2 className="mt-2 text-3xl font-semibold">Save your place</h2>
           </div>
-          <WaitlistForm />
-          <p className="mt-4 text-center text-sm text-[#66707C]">Free to join. We’ll only contact you about BookaDink availability.</p>
+          <WaitlistForm initialDevice={device === 'iphone' || device === 'android' ? device : ''} />
+          <p className="mt-4 text-center text-sm text-[#66707C]">Free to join. We’ll only contact you about Book a Dink availability.</p>
         </div>
       </section>
     </main>

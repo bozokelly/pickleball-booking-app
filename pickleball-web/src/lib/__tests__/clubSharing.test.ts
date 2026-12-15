@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { getClubUniversalLink } from '../publicAppMeta';
 
 describe('club sharing', () => {
+  afterEach(() => vi.unstubAllEnvs());
   it('uses the production canonical URL', () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
     expect(getClubUniversalLink('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'))
       .toBe('https://bookadink.app/c/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
   });

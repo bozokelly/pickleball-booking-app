@@ -4,11 +4,13 @@ import { validateWaitlistSubmission } from '../waitlistValidation';
 describe('validateWaitlistSubmission', () => {
   it('normalizes names and email addresses before persistence', () => {
     expect(validateWaitlistSubmission({
+      device: 'both', consent: true,
       name: '  Brayden   Kelly  ',
       email: '  Player@Example.COM ',
     })).toEqual({
       valid: true,
       value: {
+        device: 'both', consent: true,
         name: 'Brayden Kelly',
         email: 'player@example.com',
       },

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { previewShareOrigin } from '@/lib/publicAppMeta';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -7,13 +8,13 @@ import { CookiePreferences } from '@/components/privacy/CookiePreferences';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://bookadink.com'),
+  metadataBase: new URL(previewShareOrigin() ?? 'https://www.bookadink.com'),
   title: 'Book a Dink - Pickleball bookings, waitlists, chat and payments',
-  description: 'Book a Dink promotes the mobile app for pickleball players and clubs, with bookings, waitlists, payments, memberships, chat, reminders, and results.',
+  description: 'Find pickleball games, join a waitlist and chat with your club. Manage sessions, members and payments from the court.',
   openGraph: {
     title: 'Book a Dink - Pickleball bookings, waitlists, chat and payments',
     description: 'A mobile-first pickleball app for players, clubs, and organisers.',
-    url: 'https://bookadink.com',
+    url: previewShareOrigin() ?? 'https://www.bookadink.com',
     siteName: 'Book a Dink',
     images: [{ url: '/images/app/bookadink-app-icon.png', width: 1024, height: 1024 }],
     type: 'website',
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-AU">
       <body className={inter.className}>
         <ToastProvider>{children}</ToastProvider>
         <CookiePreferences />
