@@ -17,7 +17,15 @@ async function request(url, options) {
   return response;
 }
 
+// Identity checks supplement the restricted Drive permissions and owner pin.
+export function validateWorker(key) {
+  if (key?.type !== 'service_account' || key.project_id !== 'bookadink-reporting' ||
+      key.client_email !== 'waitlist-sync@bookadink-reporting.iam.gserviceaccount.com')
+    throw Error('Unexpected reporting identity');
+}
+
 async function authorize(key) {
+  validateWorker(key);
   const iat = Math.floor(Date.now() / 1000);
   const scope = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.metadata.readonly';
   const body = encode({ alg: 'RS256', typ: 'JWT' }) + '.' +

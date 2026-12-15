@@ -62,3 +62,11 @@ test('reject editor resharing, missing metadata, trashed sheets and human writer
   const user='human@example.invalid';
   assert.throws(()=>checkDashboard({...file,permissions:[file.permissions[0],{...file.permissions[1],emailAddress:user}]},user,expected));
 });
+
+import {validateWorker} from './sync.mjs';
+test('the worker must be the proposed dedicated project identity, never a human or another project',()=>{
+  const key={type:'service_account',project_id:'bookadink-reporting',client_email:'waitlist-sync@bookadink-reporting.iam.gserviceaccount.com'};
+  validateWorker(key);
+  for (const wrong of [{project_id:'other'},{type:'authorized_user'},{client_email:'other@bookadink-reporting.iam.gserviceaccount.com'}])
+    assert.throws(()=>validateWorker({...key,...wrong}));
+});
