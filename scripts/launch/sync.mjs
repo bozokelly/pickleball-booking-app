@@ -101,30 +101,59 @@ export function prepareGrid(sheets) {
   ];
 }
 
+export function checkDashboard(file,service,expectedOwner) {
+  if (file?.trashed !== false || file.writersCanShare !== false ||
+      file.mimeType !== 'application/vnd.google-apps.spreadsheet' ||
+      !/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(service))
+    throw Error('Unverified private dashboard');
+  checkAccess(file.permissions,service,expectedOwner);
+}
+
+export function reportMode(args) {
+  if (args.length === 0) return 'sync';
+  if (args.length === 1 && args[0] === '--check') return 'check';
+  throw Error('Unexpected report arguments');
+}
+
 async function sync() {
+  const mode = reportMode(process.argv.slice(2));
   const env = process.env;
   if (env.WAITLIST_REPORT_ENV !== 'production' || !env.WAITLIST_REPORT_SERVICE_ROLE_KEY)
     throw Error('Missing dedicated Production environment');
   const key = JSON.parse(readFileSync(env.GOOGLE_APPLICATION_CREDENTIALS,'utf8'));
   const headers = await authorize(key);
-  const permissions = await request('https://www.googleapis.com/drive/v3/files/' + sheet +
-    '?fields=permissions(type,role,emailAddress)', {headers});
-  checkAccess((await permissions.json()).permissions,key.client_email);
+  const verifyAccess = async () => {
+    const permissions = await request('https://www.googleapis.com/drive/v3/files/' + sheet +
+      '?fields=trashed,mimeType,writersCanShare,permissions(type,role,emailAddress)', {headers});
+    checkDashboard(await permissions.json(),key.client_email);
+  };
+  await verifyAccess();
   const metadata = await request(base + '?fields=sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)))', {headers});
   const setup = prepareGrid((await metadata.json()).sheets);
+  const secret = env.WAITLIST_REPORT_SERVICE_ROLE_KEY;
+  const reportHeaders = {apikey:secret,Authorization:'Bearer '+secret,Prefer:'count=exact'};
+  const source = 'https://' + project + '.supabase.co/rest/v1/website_waitlist_signups' +
+    '?select=name,email,device_preference,created_at,source,launch_consent_at,consent_version,status' +
+    '&source=eq.website';
+  if (mode === 'check') {
+    // Validate availability of the consent columns without transferring rows.
+    const probe = await request(source+'&limit=1',{method:'HEAD',headers:reportHeaders});
+    const count = probe.headers.get('content-range')?.split('/')[1];
+    if (!count || !/^\d+$/.test(count) || Number(count)>10000) throw Error('Unexpected count');
+    console.log('Report preflight passed. No snapshot written.');
+    return;
+  }
   const at = new Date().toISOString();
   const rows = await collect(async offset => {
-    const url = 'https://' + project + '.supabase.co/rest/v1/website_waitlist_signups' +
-      '?select=name,email,device_preference,created_at,source,launch_consent_at,consent_version,status' +
-      '&source=eq.website&order=created_at.asc,id.asc&limit=500&offset=' + offset;
-    const secret = env.WAITLIST_REPORT_SERVICE_ROLE_KEY;
-    const response = await request(url,{headers:{apikey:secret,Authorization:'Bearer '+secret,Prefer:'count=exact'}});
+    const url = source+'&order=created_at.asc,id.asc&limit=500&offset=' + offset;
+    const response = await request(url,{headers:reportHeaders});
     const count = response.headers.get('content-range')?.split('/')[1];
     if (!count || !/^\d+$/.test(count)) throw Error('Missing count');
     return {count:Number(count),data:await response.json()};
   });
   const batch = snapshot(rows,at);
   batch.requests.unshift(...setup);
+  await verifyAccess();
   await request(base+':batchUpdate',{method:'POST',headers:{...headers,'Content-Type':'application/json'},
     body:JSON.stringify(batch)});
   console.log('Refreshed registrations',rows.length);

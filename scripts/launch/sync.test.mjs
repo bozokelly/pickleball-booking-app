@@ -42,3 +42,23 @@ test('personal dashboard tabs and bounded expansion before the first snapshot',(
   assert.equal(batch.requests[0].updateCells.range.sheetId,2125924750);
   assert.equal(batch.requests.at(-1).updateCells.start.sheetId,0);
 });
+
+import {checkDashboard,reportMode} from './sync.mjs';
+test('the read-only check is explicit and unknown switches never publish',()=>{
+  assert.equal(reportMode([]),'sync');
+  assert.equal(reportMode(['--check']),'check');
+  assert.throws(()=>reportMode(['--dry-run']));
+  assert.throws(()=>reportMode(['--check','--write']));
+});
+test('reject editor resharing, missing metadata, trashed sheets and human writers',()=>{
+  const service='reporter@fixture.iam.gserviceaccount.com';
+  const owner='owner@example.invalid';
+  const expected=createHash('sha256').update(owner).digest('hex');
+  const file={trashed:false,writersCanShare:false,mimeType:'application/vnd.google-apps.spreadsheet',
+    permissions:[{type:'user',role:'owner',emailAddress:owner},{type:'user',role:'writer',emailAddress:service}]};
+  checkDashboard(file,service,expected);
+  for(const change of [{trashed:true},{writersCanShare:true},{writersCanShare:undefined},{mimeType:'text/plain'}])
+    assert.throws(()=>checkDashboard({...file,...change},service,expected));
+  const user='human@example.invalid';
+  assert.throws(()=>checkDashboard({...file,permissions:[file.permissions[0],{...file.permissions[1],emailAddress:user}]},user,expected));
+});
