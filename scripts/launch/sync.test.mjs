@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkAccess,collect,snapshot} from './sync.mjs';
+import {createHash} from 'node:crypto';
+import {checkAccess,collect,snapshot,prepareGrid} from './sync.mjs';
 const row={name:'=1+2',email:'test@example.invalid',source:'website',device_preference:'both',created_at:'2026-12-15T00:00:00Z',launch_consent_at:'2026-12-15T00:00:00Z',consent_version:'launch-v1',status:'pending'};
 test('deduplicated deterministic replacement, formula safety and stale row clearing',async()=>{
   const rows=await collect(async offset=>({count:2,data:[{...row,email:offset+'@example.invalid'}]}));
@@ -19,7 +20,25 @@ test('fail closed on mixed environments, partial pages, duplicate addresses and 
   for (const data of [[{...row,source:'staging_website'}],[],[row,row]]) {
     await assert.rejects(collect(async()=>({count:2,data})));
   }
-  const safe=[{type:'user',role:'owner'},{type:'user',role:'writer',emailAddress:'worker@example.invalid'}];
-  checkAccess(safe,'worker@example.invalid');
-  assert.throws(()=>checkAccess([...safe,{type:'anyone'}],'worker@example.invalid'));
+  const safe=[{type:'user',role:'owner',emailAddress:'owner@example.invalid'},{type:'user',role:'writer',emailAddress:'worker@example.invalid'}];
+  const expected = createHash('sha256').update('owner@example.invalid').digest('hex');
+  checkAccess(safe,'worker@example.invalid',expected);
+  assert.throws(()=>checkAccess(safe,'worker@example.invalid'));
+  assert.throws(()=>checkAccess([{...safe[0],emailAddress:'other@example.invalid'},safe[1]],'worker@example.invalid',expected));
+  assert.throws(()=>checkAccess([...safe,{type:'anyone'}],'worker@example.invalid',expected));
+});
+
+test('personal dashboard tabs and bounded expansion before the first snapshot',()=>{
+  const tab=(sheetId,title,rowCount)=>({properties:{sheetId,title,gridProperties:{rowCount,columnCount:26}}});
+  const summary=tab(0,'Summary',1000);
+  const grid=n=>tab(2125924750,'Registrations',n);
+  assert.deepEqual(prepareGrid([summary,grid(1000)]),[
+    {appendDimension:{sheetId:2125924750,dimension:'ROWS',length:9005}}
+  ]);
+  assert.deepEqual(prepareGrid([grid(10005),summary]),[]);
+  assert.throws(()=>prepareGrid([summary,tab(1,'Registrations',1000)]));
+  assert.throws(()=>prepareGrid([summary,tab(2125924750,'Other',1000)]));
+  const batch=snapshot([],'now');
+  assert.equal(batch.requests[0].updateCells.range.sheetId,2125924750);
+  assert.equal(batch.requests.at(-1).updateCells.start.sheetId,0);
 });

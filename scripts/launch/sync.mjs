@@ -1,12 +1,12 @@
 // Run as one scheduled server process. Never import this module into Next.js.
-import { sign } from 'node:crypto';
+import { createHash, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const project = 'vdhwptzngjguluxcbzsi';
-const summary = 1836123929;
-const registrations = 1707246989;
-const sheet = '1BrPWMrads08zcPUt4Enzy49yerybZZVPWJCiu20ciis';
+const summary = 0;
+const registrations = 2125924750;
+const sheet = '1gduaBqI5GwhIUR9uBWMFFW0Wib58cAhw-6dIGJRD7r8';
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + sheet;
 const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -31,9 +31,13 @@ async function authorize(key) {
   return { Authorization: 'Bearer ' + access_token };
 }
 
-export function checkAccess(permissions, service) {
+// Pin the intended personal owner without publishing a personal address.
+const ownerDigest = '327e84f2e78c7748b59e11556aeab0c91669ebea583782c5193bef76974abaf2';
+export function checkAccess(permissions, service, expectedOwner = ownerDigest) {
   if (!Array.isArray(permissions) || permissions.length !== 2 ||
-      !permissions.some(p => p.type === 'user' && p.role === 'owner') ||
+      !permissions.some(p => p.type === 'user' && p.role === 'owner' &&
+        typeof p.emailAddress === 'string' &&
+        createHash('sha256').update(p.emailAddress.toLowerCase()).digest('hex') === expectedOwner) ||
       !permissions.some(p => p.type === 'user' && p.role === 'writer' && p.emailAddress === service))
     throw Error('Unexpected sharing');
 }
@@ -83,6 +87,20 @@ export function snapshot(rows, at) {
   ]};
 }
 
+export function prepareGrid(sheets) {
+  const matches = (id, name) => sheets.find(s =>
+    s.properties.sheetId === id && s.properties.title === name)?.properties.gridProperties;
+  const dashboard = matches(summary, 'Summary');
+  const grid = matches(registrations, 'Registrations');
+  if (!(dashboard?.columnCount >= 3 && dashboard.rowCount >= 13 &&
+        grid?.columnCount >= 8 && Number.isInteger(grid.rowCount) && grid.rowCount > 5))
+    throw Error('Unexpected dashboard layout');
+  // A new native Sheet starts smaller than the bounded replacement range.
+  return grid.rowCount >= 10005 ? [] : [
+    {appendDimension:{sheetId:registrations,dimension:'ROWS',length:10005-grid.rowCount}}
+  ];
+}
+
 async function sync() {
   const env = process.env;
   if (env.WAITLIST_REPORT_ENV !== 'production' || !env.WAITLIST_REPORT_SERVICE_ROLE_KEY)
@@ -92,6 +110,8 @@ async function sync() {
   const permissions = await request('https://www.googleapis.com/drive/v3/files/' + sheet +
     '?fields=permissions(type,role,emailAddress)', {headers});
   checkAccess((await permissions.json()).permissions,key.client_email);
+  const metadata = await request(base + '?fields=sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)))', {headers});
+  const setup = prepareGrid((await metadata.json()).sheets);
   const at = new Date().toISOString();
   const rows = await collect(async offset => {
     const url = 'https://' + project + '.supabase.co/rest/v1/website_waitlist_signups' +
@@ -103,8 +123,10 @@ async function sync() {
     if (!count || !/^\d+$/.test(count)) throw Error('Missing count');
     return {count:Number(count),data:await response.json()};
   });
+  const batch = snapshot(rows,at);
+  batch.requests.unshift(...setup);
   await request(base+':batchUpdate',{method:'POST',headers:{...headers,'Content-Type':'application/json'},
-    body:JSON.stringify(snapshot(rows,at))});
+    body:JSON.stringify(batch)});
   console.log('Refreshed registrations',rows.length);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

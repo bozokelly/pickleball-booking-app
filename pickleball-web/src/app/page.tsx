@@ -32,10 +32,10 @@ const heading = 'text-[clamp(2.1rem,4.5vw,4rem)] leading-[1.03] font-semibold tr
 const underline = 'underline underline-offset-4 decoration-current/40 hover:decoration-current';
 const button = 'inline-flex items-center justify-center rounded-full bg-[#101214] text-white px-5 min-h-13 font-semibold hover:bg-[#303438]';
 
-function Screen({ name, alt, hero = false }: { name: string; alt: string; hero?: boolean }) {
+function Screen({ name, alt }: { name: string; alt: string }) {
   return (
     <Image src={'/images/app/' + name + '.png'} alt={alt} width={1179} height={2556}
-      priority={hero} sizes="(min-width: 768px) 300px, 64vw"
+      sizes="(min-width: 768px) 300px, 64vw"
       className="relative h-auto w-[min(64vw,17rem)] rounded-[14%/6.5%] border-[5px] border-[#101214] shadow-[0_22px_48px_-16px_rgba(0,0,0,.27)]" />
   );
 }
@@ -75,12 +75,11 @@ export default function MarketingHomePage() {
             <a className={underline + ' font-medium'} href="#features">How it works</a>
           </div>
         </div>
-        <div id="showcase" className="relative isolate flex justify-center">
-          <div aria-hidden="true" className="absolute top-1/2 -z-10 aspect-square w-full max-w-[30rem] -translate-y-1/2 overflow-hidden rounded-full bg-[#C8FF2E]">
-            <div className="absolute -inset-x-1/4 top-[25%] h-1/2 -rotate-[24deg] border-y-[6px] border-white/85" />
-          </div>
-          <Screen name="booking-confirmed" alt="Booking confirmed, with options to add the game to your calendar or set a reminder" hero />
-        </div>
+        <Image id="showcase" src="/images/app/home-hero.png"
+          alt="Book a Dink — Find and book pickleball games. The app shows your next game and pinned clubs."
+          width={1024} height={1536} priority
+          sizes="(min-width: 1024px) 416px, (min-width: 768px) 42vw, (min-width: 456px) 416px, calc(100vw - 40px)"
+          className="h-auto w-full max-w-[26rem] justify-self-center rounded-3xl" />
       </section>
 
       <div className="bg-white">

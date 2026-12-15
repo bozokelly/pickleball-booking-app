@@ -19,6 +19,8 @@ Preview uses WAITLIST_STAGING_SERVICE_ROLE_KEY only. Production uses SUPABASE_SE
 
 ## Private reporting
 
+Use only the owner’s private personal Drive spreadsheet named Book a Dink — Launch Waitlist. The previous club-owned template is retired. The worker validates the pinned owner digest and tab IDs before reading registrations. It grows the grid if needed in the same atomic write. Keep the sheet private until the dedicated worker is authorised.
+
 The Production-only Node job in scripts/launch/sync.mjs is separate from registration. It replaces a bounded snapshot in one Sheets transaction, never appends. It checks access before reading data and stops on mixed sources, changing counts, unexpected rows or more than 10,000 records. Withdrawals and unconfirmed registrations retain counts without names or addresses. Empty snapshots clear stale data. Dates are UTC. The report is a replica and edits do not update Supabase.
 
 1. In the approved Google Cloud project enable Sheets and Drive APIs. Create a dedicated service account without project roles. Give that identity editor access only to the owner’s launch spreadsheet. Keep General access Restricted, disable editor resharing and suppress share notifications. No other users. Confirm access before scheduling.
