@@ -218,7 +218,7 @@ export const privacySections: LegalSection[] = [
     "body": [
       "Book a Dink uses Supabase for backend services including authentication, database records, realtime updates, edge functions, security rules, and storage.",
       "Images and other user-uploaded media may be stored in Supabase Storage and may be visible to clubs, members, or users depending on the feature, club context, and access rules.",
-      "Treat public image links as shareable. Anyone with a public URL may be able to view or save the file even if the link appeared inside the app."
+      "Club and feed images are kept in public storage buckets. Treat public image links as shareable. Anyone with a public URL may be able to view or save the file even if the link appeared inside the app."
     ]
   },
   {
@@ -234,7 +234,8 @@ export const privacySections: LegalSection[] = [
     "body": [
       "Depending on the feature and club or game context, your profile name, avatar, DUPR or skill level, booking status, waitlist status, attendance, reviews, achievements, chat posts, comments, replies, mentions, images, and session results may be visible to clubs, organisers, other players, or members of the relevant community.",
       "Club admins may see information needed to run their club, such as relevant profile, booking, attendance, membership, cancellation, credit, payment-status, contact, role, and admin information.",
-      "Approved members can access profiles connected to their club and its games. Players with an active booking can access fellow player profiles. Club administrators can access profiles connected through membership or bookings and see contact details such as email and phone. Access can extend beyond the fields displayed on a player card. A player or organiser can supply partner names, DUPR IDs, ratings or results. For eligible sessions an authorised organiser can export a file with player names, DUPR identifiers, match scores, date, event and location. Ask your club about any separate submission to DUPR or copies it keeps. Opening DUPR takes you to an independent service.",
+      "Approved members can access profiles connected to their club and its games. Players with an active booking can access fellow player profiles. Club administrators can access profiles connected through membership or bookings and see contact details such as email and phone. Current database permissions can also give these members and players access to email, phone, date of birth and emergency contact details, even where the app omits them from the player card. Contact us if you need help removing details.",
+      "A player or organiser can supply partner names, DUPR IDs, ratings or results. For eligible sessions an authorised organiser can export a file with player names, DUPR identifiers, match scores, date, event and location. Ask your club about any separate submission to DUPR or copies it keeps. Opening DUPR takes you to an independent service.",
       "Anyone with a public game or club link, including messaging services generating previews, may see names of clubs and games, venue, time, price, images and availability. Keep personal details out of public descriptions and photos."
     ]
   },
@@ -298,7 +299,7 @@ export const privacySections: LegalSection[] = [
   {
     "title": "16. International processing",
     "body": [
-      "We run the business in Australia. Hosting, authentication, payment, email, mapping, notification and diagnostic providers may process or access information overseas, including in the United States. Locations vary by provider and service. Overseas privacy laws may differ from Australian laws."
+      "We run the business in Australia. Our primary Supabase database is in Mumbai, India. Hosting, authentication, payment, email, mapping, notification and diagnostic providers may process or access information overseas, including in the United States. Locations vary by provider and service. Overseas privacy laws may differ from Australian laws."
     ]
   },
   {
