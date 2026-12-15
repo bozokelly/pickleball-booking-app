@@ -65,3 +65,35 @@ it('shows retry on failed club reads and avoids member counts for missing clubs'
   }
   expect(rpc).not.toHaveBeenCalled();
 });
+it('keeps protected Preview destinations, metadata and app handoff isolated', async () => {
+  vi.stubEnv('VERCEL_ENV', 'preview');
+  vi.stubEnv('VERCEL_URL', 'isolated.vercel.app');
+  vi.stubEnv('NEXT_PUBLIC_APPLE_APP_STORE_ID', '1234');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://other.supabase.co');
+  try {
+    rpc.mockClear();
+    expect(renderToStaticMarkup(await Page({ params }))).toContain('Try again');
+    expect(rpc).not.toHaveBeenCalled();
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://komwltpztncxkfihxlfk.supabase.co');
+    const data = { id, title: 'Night', name: 'Club', club_name: 'Club', game_format: 'open_play', spots_remaining: 1 };
+    rpc.mockReturnValue({ maybeSingle: async () => ({ data, error: null }) });
+    const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
+      maybeSingle: async () => ({ data, error: null }) };
+    from.mockReturnValue(query);
+    for (const [kind, component] of [['game', Page], ['club', Club]] as const) {
+      const html = renderToStaticMarkup(await component({ params }));
+      expect(html).toContain('bookadink-staging://' + kind + '/' + id);
+      expect(html).not.toMatch(/bookadink:\/\/|apps\.apple\.com|play\.google\.com/);
+    }
+    const meta = await generateMetadata({ params });
+    expect(meta.openGraph?.url).toBe('https://isolated.vercel.app/games/' + id);
+    expect(meta.other).toBeUndefined();
+    const canonical = await import('../../app/c/[id]/page');
+    const club = await canonical.generateMetadata({ params });
+    expect(club.alternates?.canonical).toBe('https://isolated.vercel.app/c/' + id);
+    expect(club.other).toBeUndefined();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

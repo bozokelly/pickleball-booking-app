@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { createPublicServerSupabase } from '@/lib/supabaseServerPublic';
-import { getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getClubUniversalLink, getSiteOrigin } from '@/lib/publicAppMeta';
+import { previewShareOrigin, requireShareBackend, getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getClubUniversalLink, getSiteOrigin } from '@/lib/publicAppMeta';
 
 type ClubPublicData = {
   id: string;
@@ -24,6 +24,7 @@ type ClubVenueData = {
 
 async function loadClub(rawId: string): Promise<ClubPublicData | null> {
   const id = rawId.toLowerCase();
+  requireShareBackend();
   const supabase = createPublicServerSupabase();
   const [{ data: club, error }, { data: venue }] = await Promise.all([
     supabase
@@ -61,6 +62,7 @@ const fetchClub = cache((id: string) => publicLookup(id, () => loadClub(id)));
 
 const fetchMemberCount = cache(async (rawId: string): Promise<number | null> => {
   const id = rawId.toLowerCase();
+  requireShareBackend();
   const supabase = createPublicServerSupabase();
   const { data } = await supabase.rpc('public_club_member_count', { p_club_id: id });
   return typeof data === 'number' ? data : null;
@@ -86,12 +88,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const normalizedId = id.toLowerCase();
   const { data: club } = await fetchClub(normalizedId);
 
-  const siteOrigin = getSiteOrigin();
+  const preview = previewShareOrigin();
+  const siteOrigin = preview ?? getSiteOrigin();
   const shareUrl = getClubUniversalLink(normalizedId);
   const title = club?.name ? `${club.name} — Book a Dink` : 'Club — Book a Dink';
   const description = club?.description || `View this club on Book a Dink.`;
   const imageUrl = club?.image_url || `${siteOrigin}/images/logo-wide.png`;
-  const appleItunesMeta = getAppleItunesMeta(shareUrl);
+  const appleItunesMeta = preview ? undefined : getAppleItunesMeta(shareUrl);
 
   return {
     title,
@@ -120,7 +123,10 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
   const { data: club, retry } = await fetchClub(normalizedId);
   const memberCount = club ? await fetchMemberCount(normalizedId).catch(() => null) : null;
 
-  const appUrl = `bookadink://club/${encodeURIComponent(normalizedId)}`;
+  const preview = previewShareOrigin();
+  const appUrl = preview
+    ? `bookadink-staging://club/${encodeURIComponent(normalizedId)}`
+    : `bookadink://club/${encodeURIComponent(normalizedId)}`;
   const appStoreUrl = getAppStoreUrl();
   const googlePlayUrl = getGooglePlayUrl();
 
@@ -148,22 +154,26 @@ export default async function ClubFallbackPage({ params }: { params: Promise<{ i
                 >
                   Open in App
                 </a>
-                <a
-                  href={appStoreUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
-                >
-                  Download for iPhone
-                </a>
-                <a
-                  href={googlePlayUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
-                >
-                  Download for Android
-                </a>
+                {!preview && (
+                  <>
+                    <a
+                      href={appStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
+                    >
+                      Download for iPhone
+                    </a>
+                    <a
+                      href={googlePlayUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
+                    >
+                      Download for Android
+                    </a>
+                  </>
+                )}
               </div>
 
               <div className="mt-4 text-sm text-text-secondary">

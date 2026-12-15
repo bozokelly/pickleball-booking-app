@@ -9,8 +9,22 @@ export function getSiteOrigin(): string {
   return normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_ORIGIN);
 }
 
+// Trust deployment configuration only. Never derive a link from a request Host header.
+export function previewShareOrigin(): string | null {
+  if (process.env.VERCEL_ENV !== 'preview') return null;
+  const host = process.env.VERCEL_URL;
+  if (!host || !/^[-a-z0-9]+\.vercel\.app$/.test(host)) throw new Error('Missing Preview host');
+  return `https://${host}`;
+}
+
+export function requireShareBackend() {
+  const staging = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '') ===
+    'https://komwltpztncxkfihxlfk.supabase.co';
+  if (Boolean(previewShareOrigin()) !== staging) throw new Error('Share environment mismatch');
+}
+
 export function getClubUniversalLink(clubId: string): string {
-  return `${CLUB_UNIVERSAL_LINK_ORIGIN}/c/${clubId}`;
+  return `${previewShareOrigin() ?? CLUB_UNIVERSAL_LINK_ORIGIN}/c/${clubId}`;
 }
 
 export function getAppStoreId(): string | null {

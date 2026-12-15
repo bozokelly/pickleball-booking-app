@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { createPublicServerSupabase } from '@/lib/supabaseServerPublic';
-import { getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getSiteOrigin } from '@/lib/publicAppMeta';
+import { previewShareOrigin, requireShareBackend, getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getSiteOrigin } from '@/lib/publicAppMeta';
 
 type GamePublicData = {
   id: string;
@@ -17,6 +17,7 @@ type GamePublicData = {
 };
 
 const fetchGame = cache((id: string) => publicLookup<GamePublicData>(id, async () => {
+  requireShareBackend();
   const { data, error } = await createPublicServerSupabase()
     .rpc('public_game_summary', { p_game_id: id })
     .maybeSingle<GamePublicData>();
@@ -33,14 +34,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { data: game } = await fetchGame(normalizedId);
   const time = game && venueTime(game.date_time, game.timezone);
 
-  const siteOrigin = getSiteOrigin();
-  const shareUrl = `https://bookadink.com/games/${normalizedId}`;
+  const preview = previewShareOrigin();
+  const siteOrigin = preview ?? getSiteOrigin();
+  const shareUrl = `${preview ?? 'https://bookadink.com'}/games/${normalizedId}`;
   const title = game ? `${game.title} at ${game.club_name} — Book a Dink` : 'Game — Book a Dink';
   const description = game
     ? `${game.game_format.replace(/_/g, ' ')} game${time ? ' on ' + time : ''} at ${game.club_name}.`
     : 'View this game on Book a Dink.';
   const imageUrl = game?.image_url || `${siteOrigin}/images/logo-wide.png`;
-  const appleItunesMeta = getAppleItunesMeta(shareUrl);
+  const appleItunesMeta = preview ? undefined : getAppleItunesMeta(shareUrl);
 
   return {
     title,
@@ -69,7 +71,10 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
   const { data: game, retry } = await fetchGame(normalizedId);
   const spotsRemaining = availableSpots(game?.spots_remaining);
 
-  const appUrl = `bookadink://game/${encodeURIComponent(normalizedId)}`;
+  const preview = previewShareOrigin();
+  const appUrl = preview
+    ? `bookadink-staging://game/${encodeURIComponent(normalizedId)}`
+    : `bookadink://game/${encodeURIComponent(normalizedId)}`;
   const appStoreUrl = getAppStoreUrl();
   const googlePlayUrl = getGooglePlayUrl();
 
@@ -98,22 +103,26 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
                 >
                   Open in App
                 </a>
-                <a
-                  href={appStoreUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
-                >
-                  Download for iPhone
-                </a>
-                <a
-                  href={googlePlayUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
-                >
-                  Download for Android
-                </a>
+                {!preview && (
+                  <>
+                    <a
+                      href={appStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
+                    >
+                      Download for iPhone
+                    </a>
+                    <a
+                      href={googlePlayUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-primary/20 text-primary font-semibold hover:bg-primary/5 transition-colors"
+                    >
+                      Download for Android
+                    </a>
+                  </>
+                )}
               </div>
 
               <div className="mt-4 text-sm text-text-secondary">
