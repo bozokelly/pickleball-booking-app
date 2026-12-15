@@ -82,7 +82,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
     <main className="min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
         <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-sm">
-          <p className="text-xs font-semibold tracking-wide uppercase text-primary mb-3">Bookadink</p>
+          <p className="text-xs font-semibold text-primary mb-3">Book a Dink</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">
             {game?.title || (retry ? 'Temporarily unavailable' : 'Game unavailable')}
           </h1>
@@ -126,9 +126,9 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
               </div>
 
               <div className="mt-4 text-sm text-text-secondary">
-                Web booking has moved to the mobile app.{' '}
+                Book your spot in the app.{' '}
                 <Link href="/" className="font-semibold text-primary hover:underline">
-                  Learn about Bookadink
+                  Explore Book a Dink
                 </Link>
               </div>
             </>
@@ -141,7 +141,7 @@ export default async function GameFallbackPage({ params }: { params: Promise<{ i
             <div className="mt-6">
               <p className="text-sm text-text-secondary">This game link may be invalid or no longer available.</p>
               <Link href="/" className="inline-block mt-4 text-sm text-primary hover:underline">
-                Learn about Bookadink
+                Explore Book a Dink
               </Link>
             </div>
           )}

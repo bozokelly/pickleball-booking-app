@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Find pickleball games, join a waitlist and chat with your club. Manage sessions, members and payments from the court.',
   openGraph: {
     title: 'Book a Dink - Pickleball bookings, waitlists, chat and payments',
-    description: 'A mobile-first pickleball app for players, clubs, and organisers.',
+    description: 'Book your next game or organise a pickleball session for your club.',
     url: previewShareOrigin() ?? 'https://www.bookadink.com',
     siteName: 'Book a Dink',
     images: [{ url: '/images/app/bookadink-app-icon.png', width: 1024, height: 1024 }],
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Book a Dink',
-    description: 'Pickleball bookings, waitlists, chat and payments, all in one app.',
+    description: 'Find local pickleball games, book a spot and stay in touch with your club.',
     images: ['/images/app/bookadink-app-icon.png'],
   },
 };

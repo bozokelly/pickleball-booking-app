@@ -77,7 +77,7 @@ export function WaitlistForm({ initialDevice = '' }: { initialDevice?: string })
   if (status === 'joined' || status === 'already_registered') {
     const isDuplicate = status === 'already_registered';
     return (
-      <div className="rounded-[1.75rem] border border-[#101214]/10 bg-white p-6 shadow-[0_24px_80px_rgba(16,18,20,0.16)] sm:p-8" role="status" aria-live="polite">
+      <div className="min-w-0 [overflow-wrap:anywhere]" role="status" aria-live="polite">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C8FF2E]">
           <CheckCircle2 className="h-7 w-7 text-[#101214]" aria-hidden="true" />
         </div>
@@ -101,7 +101,7 @@ export function WaitlistForm({ initialDevice = '' }: { initialDevice?: string })
 
   return (
     <form
-      className="rounded-[1.75rem] border border-[#101214]/10 bg-white p-6 shadow-[0_24px_80px_rgba(16,18,20,0.16)] sm:p-8"
+      className="min-w-0 [overflow-wrap:anywhere]"
       aria-busy={status === 'submitting'}
       onSubmit={handleSubmit}
       noValidate
@@ -117,7 +117,7 @@ export function WaitlistForm({ initialDevice = '' }: { initialDevice?: string })
           required
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? 'waitlist-name-error' : undefined}
-          className="mt-2 h-13 w-full rounded-2xl border border-[#101214]/15 bg-[#FBF6EC] px-4 text-base text-[#101214] outline-none transition placeholder:text-[#8A929C] focus:border-[#72B600] focus:ring-4 focus:ring-[#C8FF2E]/25"
+          className="mt-2 h-13 w-full rounded-2xl border border-[#101214]/50 bg-white px-4 text-base text-[#101214] outline-none transition placeholder:text-[#626975] focus:border-[#101214] focus:ring-4 focus:ring-[#C8FF2E]/25"
           placeholder="First name"
         />
         {errors.name && <p role="alert" id="waitlist-name-error" className="mt-2 text-sm font-medium text-[#B42318]">{errors.name}</p>}
@@ -135,20 +135,20 @@ export function WaitlistForm({ initialDevice = '' }: { initialDevice?: string })
           required
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? 'waitlist-email-error' : 'waitlist-email-help'}
-          className="mt-2 h-13 w-full rounded-2xl border border-[#101214]/15 bg-[#FBF6EC] px-4 text-base text-[#101214] outline-none transition placeholder:text-[#8A929C] focus:border-[#72B600] focus:ring-4 focus:ring-[#C8FF2E]/25"
+          className="mt-2 h-13 w-full rounded-2xl border border-[#101214]/50 bg-white px-4 text-base text-[#101214] outline-none transition placeholder:text-[#626975] focus:border-[#101214] focus:ring-4 focus:ring-[#C8FF2E]/25"
           placeholder="you@example.com"
         />
         {errors.email ? (
           <p role="alert" id="waitlist-email-error" className="mt-2 text-sm font-medium text-[#B42318]">{errors.email}</p>
         ) : (
-          <p id="waitlist-email-help" className="mt-2 text-xs leading-5 text-[#535C68]">Launch updates only. No marketing trackers.</p>
+          <p id="waitlist-email-help" className="mt-2 text-sm leading-5 text-[#535C68]">We’ll only email you about the launch.</p>
         )}
       </div>
 
       <label htmlFor="device" className="mt-5 block text-sm font-semibold text-[#101214]">Which device do you use?</label>
       <select name="device" id="device" required defaultValue={initialDevice}
         aria-invalid={!!errors.device} aria-describedby={errors.device ? 'device-error' : undefined}
-        className="mt-2 h-13 w-full rounded-2xl border border-black/20 bg-[#FBF6EC] px-4 text-[#101214]">
+        className="mt-2 h-13 w-full rounded-2xl border border-[#101214]/50 bg-white px-4 text-[#101214]">
         <option value="">Choose a device</option>
         <option value="iphone">iPhone</option><option value="android">Android</option>
         <option value="both">Both</option>
@@ -185,7 +185,7 @@ export function WaitlistForm({ initialDevice = '' }: { initialDevice?: string })
         ) : 'Join the waitlist'}
       </button>
 
-      <p className="mt-4 text-center text-xs leading-5 text-[#535C68]">
+      <p className="mt-4 text-center text-sm leading-5 text-[#535C68]">
         Withdraw at any time via support@bookadink.com. See our{' '}
         <Link href="/privacy" className="font-semibold text-[#3F6500] underline underline-offset-2">Privacy Policy</Link>.
       </p>
