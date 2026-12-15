@@ -28,10 +28,10 @@ export const useMembershipStore = create<MembershipState>((set, get) => ({
   members: [], myMemberships: [], loading: false,
 
   fetchClubMembers: async (clubId) => {
-    set({ loading: true });
+    set({ members: [], loading: true });
     try {
       const { data, error } = await supabase.from('club_members')
-        .select('*, profile:profiles!club_members_user_id_fkey(full_name, email, avatar_url, dupr_rating, phone, emergency_contact_name, emergency_contact_phone)')
+        .select('*, profile:member_contact(full_name, email, avatar_url, dupr_rating, phone, emergency_contact_name, emergency_contact_phone)')
         .eq('club_id', clubId).order('requested_at', { ascending: false });
       if (error) throw new Error(error.message);
       set({ members: data || [] });

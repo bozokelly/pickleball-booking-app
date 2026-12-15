@@ -32,7 +32,7 @@ export function LegalPage({ title, intro, sections }: LegalPageProps) {
 
       <section className="mx-auto max-w-3xl px-5 pb-28 pt-12 sm:px-8 sm:pt-16">
         <div className="mb-8 border-b border-[#101214]/10 pb-8 sm:mb-10 sm:pb-10">
-          <p className="mb-4 text-sm font-semibold text-[#3F6500]">Review draft · v2026.12.15 · {lastUpdated}</p>
+          <p className="mb-4 text-sm font-semibold text-[#3F6500]">Review draft · v2026.12.16 · {lastUpdated}</p>
           <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-normal text-[#101214] sm:text-5xl">
             {title}
           </h1>

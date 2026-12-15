@@ -95,7 +95,7 @@ export default function ScheduleGamePage({ params }: { params: Promise<{ id: str
 
       const { data } = await supabase
         .from('bookings')
-        .select('user_id, profile:profiles(id, full_name, avatar_url, dupr_rating)')
+        .select('user_id, profile:player_profiles!bookings_user_id_fkey(id, full_name, avatar_url, dupr_rating)')
         .eq('game_id', gameId)
         .eq('status', 'confirmed');
 

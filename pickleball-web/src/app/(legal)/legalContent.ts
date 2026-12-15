@@ -3,7 +3,7 @@ export type LegalSection = {
   body: string[];
 };
 
-export const lastUpdated = '15 December 2026';
+export const lastUpdated = '16 December 2026';
 export const contactEmail = 'support@bookadink.com';
 export const accountDeletionPath = '/account-deletion';
 
@@ -234,7 +234,7 @@ export const privacySections: LegalSection[] = [
     "body": [
       "Depending on the feature and club or game context, your profile name, avatar, DUPR or skill level, booking status, waitlist status, attendance, reviews, achievements, chat posts, comments, replies, mentions, images, and session results may be visible to clubs, organisers, other players, or members of the relevant community.",
       "Club admins may see information needed to run their club, such as relevant profile, booking, attendance, membership, cancellation, credit, payment-status, contact, role, and admin information.",
-      "Approved members can access profiles connected to their club and its games. Players with an active booking can access fellow player profiles. Club administrators can access profiles connected through membership or bookings and see contact details such as email and phone. Current database permissions can also give these members and players access to email, phone, date of birth and emergency contact details, even where the app omits them from the player card. Contact us if you need help removing details.",
+      "Approved members can access profiles connected to their club and its games. Players with an active booking can access fellow player profiles. Shared player cards show your name, avatar and rating. In this release candidate, only you can read your birth date through profile settings. Club owners and administrators can see a membership applicant’s email, approved members’ contact and emergency details for club administration and safety, and relevant booking emails and DUPR identifiers. The new restrictions require a database update before release.",
       "A player or organiser can supply partner names, DUPR IDs, ratings or results. For eligible sessions an authorised organiser can export a file with player names, DUPR identifiers, match scores, date, event and location. Ask your club about any separate submission to DUPR or copies it keeps. Opening DUPR takes you to an independent service.",
       "Anyone with a public game or club link, including messaging services generating previews, may see names of clubs and games, venue, time, price, images and availability. Keep personal details out of public descriptions and photos."
     ]
@@ -286,7 +286,7 @@ export const privacySections: LegalSection[] = [
     "body": [
       "We keep account and profile information while your account is active or as needed to provide Book a Dink, meet legal or accounting obligations, resolve disputes, prevent abuse, and maintain reliable booking, payment, membership, safety, and audit records.",
       "Booking, payment, audit, fraud-prevention, safety, tax, dispute, chargeback, and club administration records may be retained after account deletion where required or reasonably needed for those purposes.",
-      "Account deletion can leave chat, reviews, media, historical identifiers and other records in place. Text and images can still identify you. Backups can keep earlier copies until rotation. See /account-deletion for the stages and exceptions. Contact us about specific content.",
+      "Deletion processing removes authored reviews and reactions and clears the content of your posts, messages and comments. Thread placeholders, historical identifiers, moderation records and copies in other people’s messages or exports can remain identifiable. Shared or disputed files may require review. Backups can keep earlier copies until rotation. See /account-deletion for the stages and exceptions. Contact us about specific content.",
       "You can request access, correction, or deletion of your account information by contacting support@bookadink.com or visiting /account-deletion."
     ]
   },
@@ -358,7 +358,7 @@ export const accountDeletionSections: LegalSection[] = [
     "title": "What is removed and what stays",
     "body": [
       "During cleanup we replace the profile name and email, clear phone, birth date, emergency contact, avatar link and DUPR profile details, remove notification preferences and drop ordinary memberships. At final release the authentication service obscures login identifiers and retains the old internal ID.",
-      "Booking, attendance, ownership, credit, payment, refund, tax, dispute, moderation, security and audit records may remain for reconciliation, legal obligations and operational history. Chat, reviews, results and uploaded files can remain identifiable even after profile cleanup. Contact us about removal of specific content. Copies saved by others and provider backups may persist. Launch email preferences are separate."
+      "Booking, attendance, ownership, credit, payment, refund, tax, dispute, moderation, security and audit records may remain for reconciliation, legal obligations and operational history. Cleanup removes your reviews and reactions and replaces your chat, post and comment content with placeholders to preserve other people’s replies. Personal feed images and avatars are checked for removal. Shared files, results, reports and copies kept by others can remain identifiable. Contact us about specific content. Copies saved by others and provider backups may persist. Launch email preferences are separate."
     ]
   },
   {

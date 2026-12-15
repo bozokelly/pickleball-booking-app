@@ -329,7 +329,7 @@ function ClubMembers({ clubId }: { clubId: string }) {
       const [membersResult, adminsResult] = await Promise.all([
         supabase
           .from('club_members')
-          .select('user_id, profile:profiles!club_members_user_id_fkey(full_name, avatar_url)')
+          .select('user_id, profile:player_profiles!club_members_user_id_fkey(full_name, avatar_url)')
           .eq('club_id', clubId)
           .eq('status', 'approved')
           .order('requested_at', { ascending: true }),

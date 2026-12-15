@@ -13,6 +13,24 @@ BEGIN
 END;
 $$;
 SET LOCAL ROLE service_role;
+-- Simulate untouched legacy rows. No duplicate may upgrade unknown consent.
+DO $$
+DECLARE
+  legacy_status text;
+  address text;
+BEGIN
+  FOREACH legacy_status IN ARRAY ARRAY['pending','notified','unsubscribed'] LOOP
+    address := gen_random_uuid()::text || '@example.invalid';
+    INSERT INTO public.website_waitlist_signups(name,email,source,status)
+      VALUES ('Legacy',address,'website',legacy_status);
+    IF public.submit_website_waitlist('New name',upper(address),'website',
+         repeat(replace(gen_random_uuid()::text,'-',''),2),'android',true) <> 'already_registered'
+       OR NOT EXISTS (SELECT FROM public.website_waitlist_signups WHERE email=address
+          AND name='Legacy' AND status=legacy_status AND device_preference IS NULL
+          AND launch_consent_at IS NULL AND consent_version IS NULL)
+    THEN RAISE EXCEPTION 'legacy row changed'; END IF;
+  END LOOP;
+END $$;
 DO $$
 DECLARE
   fingerprint text := replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','');
