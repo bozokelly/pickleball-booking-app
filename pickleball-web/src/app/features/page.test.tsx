@@ -15,6 +15,15 @@ describe('Public features page', () => {
     expect(metadata.openGraph?.url).toBe('https://www.bookadink.com/features');
   });
 
+  it('routes all public enquiries to the support inbox', () => {
+    for (const page of [<Home key="home" />, <Features key="features" />]) {
+      const html = renderToStaticMarkup(page);
+      expect(html).toContain('>support@bookadink.com</a>');
+      const recipients = Array.from(html.matchAll(/href="mailto:([^"?]+)/g), match => match[1]);
+      expect(new Set(recipients)).toEqual(new Set(['support@bookadink.com']));
+    }
+  });
+
   it('keeps the credit conditions and manual DUPR workflow visible', () => {
     const html = renderToStaticMarkup(<Features />);
     expect(html).toContain('Before the deadline');

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-const contactEmail = 'bozokelly@gmail.com';
+const contactEmail = 'support@bookadink.com';
 export const mailto = (subject: string) => `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
 
 export function PublicNav({ features = false }: { features?: boolean }) {
