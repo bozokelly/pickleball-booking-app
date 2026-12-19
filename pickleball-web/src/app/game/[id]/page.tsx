@@ -1,3 +1,4 @@
+import { clubArtwork } from '@/lib/media';
 import { publicLookup, availableSpots, venueTime } from '@/lib/publicShare';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = game
     ? `${game.game_format.replace(/_/g, ' ')} game${time ? ' on ' + time : ''} at ${game.club_name}.`
     : 'View this game on Book a Dink.';
-  const imageUrl = game?.image_url || `${siteOrigin}/images/logo-wide.png`;
+  const imageUrl = clubArtwork(game?.image_url) || `${siteOrigin}/images/logo-wide.png`;
   const appleItunesMeta = preview ? undefined : getAppleItunesMeta(shareUrl);
 
   return {

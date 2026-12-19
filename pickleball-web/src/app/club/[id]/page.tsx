@@ -1,3 +1,4 @@
+import { clubArtwork } from '@/lib/media';
 import { publicLookup } from '@/lib/publicShare';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -93,7 +94,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const shareUrl = getClubUniversalLink(normalizedId);
   const title = club?.name ? `${club.name} — Book a Dink` : 'Club — Book a Dink';
   const description = club?.description || `View this club on Book a Dink.`;
-  const imageUrl = club?.image_url || `${siteOrigin}/images/logo-wide.png`;
+  const imageUrl = clubArtwork(club?.image_url) || `${siteOrigin}/images/logo-wide.png`;
   const appleItunesMeta = preview ? undefined : getAppleItunesMeta(shareUrl);
 
   return {

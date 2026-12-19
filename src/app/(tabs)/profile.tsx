@@ -13,7 +13,6 @@ import { format, parseISO } from 'date-fns';
 import { Button, Input, Card } from '@/components/ui';
 import { DateTimePicker } from '@/components/ui/DateTimePicker';
 import { useAuthStore } from '@/stores/authStore';
-import { pickAndUploadAvatar } from '@/utils/imageUpload';
 import { colors, typography, spacing, borderRadius } from '@/constants/theme';
 
 export default function ProfileScreen() {
@@ -28,7 +27,6 @@ export default function ProfileScreen() {
   const [duprRating, setDuprRating] = useState(
     profile?.dupr_rating?.toString() || '',
   );
-  const [avatarUploading, setAvatarUploading] = useState(false);
 
   const handleSave = async () => {
     try {
@@ -45,21 +43,6 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleAvatarPress = async () => {
-    if (!editing) return;
-    setAvatarUploading(true);
-    try {
-      const url = await pickAndUploadAvatar();
-      if (url) {
-        await updateProfile({ avatar_url: url });
-      }
-    } catch (error: any) {
-      Alert.alert('Upload Failed', error.message);
-    } finally {
-      setAvatarUploading(false);
-    }
-  };
-
   const handleSignOut = () => {
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
@@ -71,7 +54,7 @@ export default function ProfileScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Avatar & Name */}
       <View style={styles.avatarSection}>
-        <TouchableOpacity onPress={handleAvatarPress} disabled={!editing || avatarUploading}>
+        <View>
           {profile?.avatar_url ? (
             <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
           ) : (
@@ -79,12 +62,7 @@ export default function ProfileScreen() {
               <Ionicons name="person" size={40} color={colors.white} />
             </View>
           )}
-          {editing && (
-            <View style={styles.avatarBadge}>
-              <Ionicons name="camera" size={14} color={colors.white} />
-            </View>
-          )}
-        </TouchableOpacity>
+        </View>
         <Text style={styles.name}>{profile?.full_name || 'Your Name'}</Text>
         <Text style={styles.email}>{profile?.email}</Text>
       </View>
@@ -201,19 +179,6 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     marginBottom: spacing.sm,
-  },
-  avatarBadge: {
-    position: 'absolute',
-    bottom: spacing.sm,
-    right: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.white,
   },
   name: {
     ...typography.title2,

@@ -12,6 +12,8 @@ function renderMarkdown(text: string): string {
   // Escape HTML entities
   safe = safe
     .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
   // Bold: **text** → <strong>text</strong>
