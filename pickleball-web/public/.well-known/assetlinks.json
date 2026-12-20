@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.bookadink.app",
       "sha256_cert_fingerprints": [
-        "C4:EB:CF:E3:EB:DF:25:CC:A8:C2:5C:33:8C:21:54:5A:E7:37:0F:EE:C1:7A:61:CD:C0:3B:7E:75:01:1A:81:26"
+        "C4:EB:CF:E3:EB:DF:25:CC:A8:C2:5C:33:8C:21:54:5A:E7:37:0F:EE:C1:7A:61:CD:C0:3B:7E:75:01:1A:81:26",
+        "0D:D3:29:DA:6F:C1:89:31:6D:6A:B5:96:87:15:1A:95:26:20:68:6C:72:61:87:1B:CF:6C:95:A0:21:73:D7:51"
       ]
     }
   }
