@@ -27,7 +27,7 @@ it.each([
 it('retains the protected preview and its indexing policy', async () => {
   vi.stubEnv('VERCEL', '1')
   vi.stubEnv('VERCEL_ENV', 'preview')
-  vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'codex/website-release')
+  vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'fix/club-sharing-certification')
   const { default: config } = await import('../../../next.config')
   expect(await config.headers?.()).toContainEqual({
     source: '/:path*',
