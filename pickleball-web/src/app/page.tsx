@@ -49,9 +49,10 @@ export default function MarketingHomePage() {
       <header className={wrap + ' flex min-h-20 items-center justify-between gap-3'}>
         <Link href="/" aria-label="Book a Dink home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <Image src="/images/app/bookadink-app-icon-192.png" alt="" width={38} height={38} className="rounded-[10px]" />
-          Book a Dink
+          <span className="hidden min-[460px]:inline">Book a Dink</span>
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-6 text-sm font-medium lg:gap-9 [&_a:hover]:underline">
+        <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6 text-sm font-medium lg:gap-9 [&_a:hover]:underline">
+          <Link href="/features" className="inline-flex min-h-11 items-center">Features</Link>
           <a className="hidden md:block" href="#players">For players</a>
           <a className="hidden md:block" href="#clubs">For clubs</a>
           <a className="hidden sm:block" href="#pricing">Pricing</a>
@@ -163,11 +164,11 @@ export default function MarketingHomePage() {
           <p className="font-semibold">© {new Date().getFullYear()} Book a Dink</p>
           <nav aria-label="Product" className="grid">
             <a href="#players">For players</a><a href="#clubs">For clubs</a>
-            <a href="#features">How it works</a><a href="#pricing">Pricing</a><Link href="/waitlist">Waitlist</Link>
+            <Link href="/features">Features</Link><a href="#features">How it works</a><Link href="/#pricing">Pricing</Link><Link href="/waitlist">Waitlist</Link>
           </nav>
           <div className="grid content-start">
             <a href="mailto:support@bookadink.com">support@bookadink.com</a>
-            <a href="mailto:admin@bookadink.com">Club administration</a>
+            <a href="mailto:support@bookadink.com?subject=Club%20administration">Club administration</a>
           </div>
           <nav aria-label="Policies" className="grid content-start">
             <Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link>
