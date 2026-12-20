@@ -11,7 +11,7 @@ export default function AccountDeletionPage() {
   return (
     <LegalPage
       title="Account Deletion"
-      intro="Use this page to request deletion of your Bookadink account and associated personal information."
+      intro="Use this page to request deletion of your Book a Dink account and associated personal information."
       sections={accountDeletionSections}
     />
   );

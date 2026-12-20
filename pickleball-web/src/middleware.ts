@@ -20,6 +20,12 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
+  // Public marketing pages and the server-only registration endpoint have
+  // no session dependency. Keep authenticated and recovery routes unchanged.
+  if (['/', '/waitlist', '/api/waitlist', '/privacy', '/terms'].includes(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

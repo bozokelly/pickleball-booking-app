@@ -32,6 +32,10 @@ export default function PostComposer({ clubs, fixedClubId }: PostComposerProps) 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
+    if (files.some(file => !['image/jpeg','image/png'].includes(file.type) || file.size > 8 * 1024 * 1024)) {
+      showToast('Choose JPEG or PNG photos up to 8 MB.', 'error');
+      return;
+    }
 
     const remaining = MAX_IMAGES - imageFiles.length;
     const toAdd = files.slice(0, remaining);
@@ -66,9 +70,9 @@ export default function PostComposer({ clubs, fixedClubId }: PostComposerProps) 
     setPosting(true);
     try {
       let imageUrls: string[] = [];
-      if (imageFiles.length > 0 && profile) {
+      if (imageFiles.length > 0) {
         imageUrls = await Promise.all(
-          imageFiles.map((file) => uploadFeedImage(file, profile.id))
+          imageFiles.map((file) => uploadFeedImage(file, targetClubId))
         );
       }
       await createPost(content, imageUrls, targetClubId);
@@ -163,7 +167,7 @@ export default function PostComposer({ clubs, fixedClubId }: PostComposerProps) 
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png"
           multiple
           onChange={handleImageSelect}
           className="hidden"

@@ -23,7 +23,7 @@ export function ParticipantList({ gameId, maxSpots }: ParticipantListProps) {
       try {
         const { data } = await supabase
           .from('bookings')
-          .select('*, profile:profiles(full_name, avatar_url)')
+          .select('*, profile:player_profiles!bookings_user_id_fkey(full_name, avatar_url)')
           .eq('game_id', gameId)
           .order('created_at', { ascending: true });
         if (data) {

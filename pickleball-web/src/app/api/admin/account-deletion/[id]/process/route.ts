@@ -37,60 +37,43 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const formData = await request.formData();
   const adminNote = String(formData.get('adminNote') || '').trim();
 
-  const { data, error } = await supabaseAdmin.rpc('process_account_deletion_request', {
-    p_request_id: requestId,
-  });
-
-  if (error) {
-    await recordAdminAction(supabaseAdmin, admin.userId, requestId, 'failed', error.message, adminNote);
-    redirectUrl.searchParams.set('deletionAction', 'failed');
-    redirectUrl.searchParams.set('message', error.message.slice(0, 160));
-    return NextResponse.redirect(redirectUrl, { status: 303 });
-  }
-
-  const { error: metadataError } = await supabaseAdmin
+  // Only the authorised worker can advance deletion. A concurrent phase
+  // change or missing row must never produce a completion receipt.
+  const { data, error } = await supabaseAdmin
     .from('account_deletion_requests')
     .update({
       reviewed_by: admin.userId,
       ...(adminNote ? { admin_notes: adminNote.slice(0, 1000) } : {}),
     })
-    .eq('id', requestId);
+    .eq('id', requestId)
+    .in('status', ['pending', 'requires_admin_review'])
+    .select('status')
+    .maybeSingle();
 
-  if (metadataError) {
-    console.warn('Deletion request processed but metadata update failed', metadataError.message);
-  }
-
-  const result = Array.isArray(data) ? data[0] : data;
-  const status = typeof result?.out_status === 'string' ? result.out_status : 'completed';
-  await recordAdminAction(supabaseAdmin, admin.userId, requestId, status, typeof result?.out_message === 'string' ? result.out_message : '', adminNote);
-  redirectUrl.searchParams.set('deletionAction', status);
+  const reviewed = !error && (data?.status === 'pending' || data?.status === 'requires_admin_review');
+  await recordAdminAction(supabaseAdmin, admin.userId, requestId, reviewed, adminNote);
+  redirectUrl.searchParams.set('deletionAction', reviewed ? 'reviewed' : 'review_failed');
   return NextResponse.redirect(redirectUrl, { status: 303 });
 }
 
-// Phase 4A A5: every processing attempt lands in the admin_actions audit
-// trail alongside the existing reviewed_by/admin_notes stamp. Best-effort —
-// audit failure never blocks the (already status-gated, idempotent) RPC flow.
 async function recordAdminAction(
   supabaseAdmin: NonNullable<ReturnType<typeof createSupabaseAdminClient>>,
   adminUserId: string,
   requestId: string,
-  resultStatus: string,
-  resultMessage: string,
+  reviewed: boolean,
   adminNote: string,
 ) {
-  const auditStatus = resultStatus === 'completed' ? 'succeeded' : resultStatus === 'failed' ? 'failed' : 'skipped';
   const { error } = await supabaseAdmin.from('admin_actions').insert({
     admin_user_id: adminUserId,
     target_type: 'deletion_request',
     target_id: requestId,
-    action: 'process_account_deletion',
-    status: auditStatus,
-    reason: auditStatus === 'succeeded' ? null : resultStatus,
+    action: 'review_account_deletion',
+    status: reviewed ? 'succeeded' : 'failed',
+    reason: reviewed ? null : 'review_failed',
     note: adminNote ? adminNote.slice(0, 1000) : null,
-    metadata: { result_status: resultStatus, ...(resultMessage ? { result_message: resultMessage.slice(0, 500) } : {}) },
   });
   if (error) {
-    console.warn('Deletion request processed but admin_actions audit insert failed', error.message);
+    console.warn('Deletion review admin_actions audit insert failed', error.message);
   }
 }
 

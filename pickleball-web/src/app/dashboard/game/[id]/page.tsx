@@ -158,7 +158,7 @@ export default function GameDetailPage({ params }: { params: Promise<{ id: strin
       const [memberResult, bookingResult] = await Promise.all([
         supabase
           .from('club_members')
-          .select('user_id, profile:profiles!club_members_user_id_fkey(id, full_name, avatar_url, email)')
+          .select('user_id, profile:member_contact(id, full_name, avatar_url, email)')
           .eq('club_id', game.club_id)
           .eq('status', 'approved'),
         supabase

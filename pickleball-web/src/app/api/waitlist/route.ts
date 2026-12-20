@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { createSupabaseAdminClient } from '@/lib/supabaseAdmin';
-import { isStagingHost } from '@/lib/stagingEnvironment';
+import { createClient } from '@supabase/supabase-js';
+import { isProductionBillingReturnHost } from '@/lib/stagingEnvironment';
 import { validateWaitlistSubmission } from '@/lib/waitlistValidation';
 
 export const runtime = 'nodejs';
@@ -40,26 +40,31 @@ export async function POST(request: Request) {
     );
   }
 
-  const admin = createSupabaseAdminClient();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
-  if (!admin || !serviceRoleKey) {
+  const staging = process.env.VERCEL_ENV === 'preview';
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '');
+  const expected = staging ? 'komwltpztncxkfihxlfk' : 'vdhwptzngjguluxcbzsi';
+  const allowed = staging ? process.env.VERCEL_GIT_COMMIT_REF === 'fix/club-sharing-certification'
+    : process.env.VERCEL_ENV === 'production' && isProductionBillingReturnHost(request.headers.get('host'));
+  const serviceRoleKey = staging ? process.env.WAITLIST_STAGING_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!allowed || !serviceRoleKey || url !== 'https://' + expected + '.supabase.co') {
     console.error('[waitlist] Supabase server configuration is unavailable.');
     return json({ message: 'We could not save your place right now. Please try again soon.' }, 503);
   }
 
-  const host = request.headers.get('host');
+  const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const requestFingerprint = createRequestFingerprint(request, serviceRoleKey);
   const { data, error } = await admin.rpc('submit_website_waitlist', {
     p_name: validation.value.name,
     p_email: validation.value.email,
-    p_source: isStagingHost(host) ? 'staging_website' : 'website',
+    p_device: validation.value.device,
+    p_consent: validation.value.consent,
+    p_source: staging ? 'staging_website' : 'website',
     p_request_fingerprint: requestFingerprint,
   });
 
   if (error) {
     console.error('[waitlist] Submission failed.', {
       code: error.code,
-      details: error.details,
     });
     const isValidationError = error.code === '22023';
     return json(
@@ -80,7 +85,7 @@ export async function POST(request: Request) {
     return json({ status: data }, 200);
   }
 
-  console.error('[waitlist] Unexpected database response.', { response: data });
+  console.error('[waitlist] Unexpected database response.');
   return json({ message: 'We could not save your place right now. Please try again soon.' }, 503);
 }
 

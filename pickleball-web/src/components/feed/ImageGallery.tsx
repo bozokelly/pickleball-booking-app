@@ -1,13 +1,39 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ImageGalleryProps {
   images: string[];
 }
 
-export default function ImageGallery({ images }: ImageGalleryProps) {
+export default function ImageGallery({ images: refs }: ImageGalleryProps) {
+  const [loaded, setLoaded] = useState<{ refs: string[]; urls: string[] }>();
+  useEffect(() => {
+    let cancelled = false;
+    const urls: string[] = [];
+    void Promise.all(refs.slice(0, 4).map(async ref => {
+      const { data, error } = await supabase.functions.invoke('club-media', {
+        headers: { 'x-media-ref': ref },
+      });
+      if (cancelled || error || !(data instanceof Blob)) return null;
+      const url = URL.createObjectURL(data);
+      urls.push(url);
+      return url;
+    })).then(results => {
+      if (!cancelled) setLoaded({ refs, urls: results.filter((url): url is string => !!url) });
+    });
+    return () => {
+      cancelled = true;
+      urls.forEach(url => URL.revokeObjectURL(url));
+    };
+  }, [refs]);
+  if (loaded?.refs !== refs) return null;
+  return <Gallery images={loaded.urls} />;
+}
+
+function Gallery({ images }: ImageGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const openLightbox = (index: number) => setLightboxIndex(index);

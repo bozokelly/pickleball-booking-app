@@ -38,7 +38,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
 
       let query = supabase
         .from('feed_posts')
-        .select('*, profile:profiles!feed_posts_user_id_fkey(full_name, avatar_url), club:clubs!feed_posts_club_id_fkey(id, name)')
+        .select('*, profile:player_profiles!feed_posts_user_id_fkey(full_name, avatar_url), club:clubs!feed_posts_club_id_fkey(id, name)')
         .order('created_at', { ascending: false })
         .range(offset, offset + PAGE_SIZE - 1);
 
@@ -175,7 +175,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
     // Fetch all comments (top-level and replies) for this post
     const { data, error } = await supabase
       .from('feed_comments')
-      .select('*, profile:profiles!feed_comments_user_id_fkey(full_name, avatar_url)')
+      .select('*, profile:player_profiles!feed_comments_user_id_fkey(full_name, avatar_url)')
       .eq('post_id', postId)
       .order('created_at', { ascending: true });
 
@@ -215,7 +215,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
         content: content.trim(),
         parent_id: parentId,
       })
-      .select('*, profile:profiles!feed_comments_user_id_fkey(full_name, avatar_url)')
+      .select('*, profile:player_profiles!feed_comments_user_id_fkey(full_name, avatar_url)')
       .single();
 
     if (error) throw new Error(error.message);

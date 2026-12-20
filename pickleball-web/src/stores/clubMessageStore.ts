@@ -21,7 +21,7 @@ export const useClubMessageStore = create<ClubMessageState>((set) => ({
     try {
       const { data, error } = await supabase
         .from('club_messages')
-        .select('*, sender:profiles!club_messages_sender_id_fkey(full_name, avatar_url, email)')
+        .select('*, sender:player_profiles!club_messages_sender_id_fkey(full_name, avatar_url)')
         .eq('club_id', clubId)
         .is('parent_id', null)
         .order('created_at', { ascending: false });
@@ -31,7 +31,7 @@ export const useClubMessageStore = create<ClubMessageState>((set) => ({
         (data || []).map(async (msg: ClubMessage) => {
           const { data: replies } = await supabase
             .from('club_messages')
-            .select('*, sender:profiles!club_messages_sender_id_fkey(full_name, avatar_url, email)')
+            .select('*, sender:player_profiles!club_messages_sender_id_fkey(full_name, avatar_url)')
             .eq('parent_id', msg.id)
             .order('created_at', { ascending: true });
           return { ...msg, replies: replies || [] };

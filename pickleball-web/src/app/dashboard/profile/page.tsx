@@ -7,10 +7,9 @@ import Image from 'next/image';
 import { useAuthStore } from '@/stores/authStore';
 import { Button, Input, Card } from '@/components/ui';
 import { useToast } from '@/components/ui/Toast';
-import { uploadAvatar } from '@/utils/imageUpload';
 import { supabase } from '@/lib/supabase';
 import { Club } from '@/types/database';
-import { User, LogOut, Camera, Star, Users, MapPin, Shield, Lock, Loader2 } from 'lucide-react';
+import { User, LogOut, Star, Users, MapPin, Shield, Lock, Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -30,7 +29,6 @@ export default function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     if (profile) {
@@ -95,22 +93,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !profile || uploadingAvatar) return;
-    setUploadingAvatar(true);
-    try {
-      const url = await uploadAvatar(file, profile.id);
-      await updateProfile({ avatar_url: url });
-      showToast('Avatar updated', 'success');
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to upload avatar';
-      showToast(message, 'error');
-    } finally {
-      setUploadingAvatar(false);
-    }
-  };
-
   const handleChangePassword = async () => {
     if (!newPassword || !confirmPassword) {
       showToast('Please fill in both password fields', 'error');
@@ -165,10 +147,6 @@ export default function ProfilePage() {
               <User className="h-10 w-10 text-primary" />
             )}
           </div>
-          <label className={`absolute bottom-0 right-0 h-7 w-7 rounded-full bg-primary text-white flex items-center justify-center transition-colors ${uploadingAvatar ? 'opacity-50 cursor-wait' : 'cursor-pointer hover:bg-primary-dark'}`}>
-            {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-            <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" disabled={uploadingAvatar} />
-          </label>
         </div>
         <div>
           <h2 className="text-lg font-semibold text-text-primary">{profile.full_name || 'Player'}</h2>
