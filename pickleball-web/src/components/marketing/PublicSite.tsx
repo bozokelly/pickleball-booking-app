@@ -101,6 +101,7 @@ export function SiteFooter() {
         <FooterGroup
           title="Support"
           links={[
+            ['Get help', '/support'],
             ['Privacy Policy', '/privacy'],
             ['Terms of Service', '/terms'],
             ['Account deletion', '/account-deletion'],
