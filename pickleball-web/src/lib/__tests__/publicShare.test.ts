@@ -98,3 +98,23 @@ it('keeps protected Preview destinations, metadata and app handoff isolated', as
     vi.unstubAllEnvs();
   }
 });
+
+it('matches native Production QR destinations in share and smart banner metadata', async () => {
+  vi.stubEnv('VERCEL_ENV', 'production');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://production.invalid');
+  vi.stubEnv('NEXT_PUBLIC_APPLE_APP_STORE_ID', '1234');
+  vi.stubEnv('APPLE_STORE_VERIFIED', 'true');
+  try {
+    const club = await import('../../app/c/[id]/page');
+    const game = await import('../../app/games/[id]/page');
+    for (const [path, page] of [['c', club], ['games', game]] as const) {
+      const url = 'https://www.bookadink.com/' + path + '/' + id;
+      const meta = await page.generateMetadata({ params });
+      expect(meta.openGraph?.url).toBe(url);
+      expect(meta.alternates?.canonical).toBe(url);
+      expect(meta.other?.['apple-itunes-app']).toBe('app-id=1234, app-argument=' + url);
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
