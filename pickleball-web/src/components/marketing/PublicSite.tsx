@@ -24,11 +24,11 @@ export function PublicNav({ features = false }: { features?: boolean }) {
         </Link>
         <div className="order-last flex w-full flex-wrap items-center justify-between gap-x-2 text-xs min-[390px]:text-sm md:order-none md:ml-auto md:w-auto md:justify-end md:gap-x-4 lg:gap-x-9">
           {navigation.map(([label, href]) => (
-            <Link key={href} href={href}
+            <a key={href} href={href}
               aria-current={features && href === '/features' ? 'page' : undefined}
               className="inline-flex min-h-11 items-center whitespace-nowrap underline-offset-4 hover:underline aria-[current]:underline aria-[current]:decoration-2">
               {label}
-            </Link>
+            </a>
           ))}
         </div>
         <Link href={waiting ? '/waitlist' : '/#download'}
@@ -130,9 +130,9 @@ function FooterGroup({ title, links }: { title: string; links: [string, string][
       <ul className="mt-4 space-y-3">
         {links.map(([label, href]) => (
           <li key={label}>
-            <Link href={href} className="text-sm font-medium text-[#4D5662] transition hover:text-[#101214]">
+            <a href={href} className="text-sm font-medium text-[#4D5662] transition hover:text-[#101214]">
               {label}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

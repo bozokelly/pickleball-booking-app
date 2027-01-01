@@ -19,3 +19,14 @@ it('keeps the homepage navigation targets available from other pages', () => {
     expect(home).toContain(`id="${id}"`);
   }
 });
+
+it('links to a dedicated player section before the club section', () => {
+  const home = read('app/page');
+  const header = read('components/marketing/PublicSite').split('</header>')[0];
+  expect(header).toContain("['For players', '/#players']");
+  expect(header).toContain('<a key={href} href={href}');
+  const players = home.split('<section id="players"')[1].split('</section>')[0];
+  expect(players).toContain('playerBenefits.map');
+  expect(players).toContain('/features#cancellations');
+  expect(home.indexOf('<section id="clubs"')).toBeGreaterThan(home.indexOf('<section id="players"'));
+});

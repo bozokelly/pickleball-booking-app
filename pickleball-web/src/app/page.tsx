@@ -1,3 +1,4 @@
+import { playerBenefits } from '@/components/marketing/playerBenefits';
 import { PublicNav } from '@/components/marketing/PublicSite';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -69,27 +70,50 @@ export default function MarketingHomePage() {
           className="h-auto w-full max-w-[26rem] justify-self-center rounded-3xl" />
       </section>
 
-      <div className="bg-white">
-        <div className={wrap + ' grid gap-12 py-16 md:grid-cols-2 md:gap-16 lg:py-28'}>
-          <section id="players">
+      <section id="players" aria-labelledby="players-card" className="bg-white">
+        <div className={wrap + ' grid items-center gap-10 py-12 md:grid-cols-[1fr_1.2fr] md:gap-12 lg:gap-20 lg:py-20'}>
+          <div className="md:order-last">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#52682B]">For players</p>
             <h2 id="players-card" className={heading}>Find your next game.</h2>
-            <div className="mt-6 max-w-md space-y-5 text-lg leading-relaxed text-[#44494e]">
-              <p>Browse nearby games, check the time and venue, then book your spot. If the session’s full, join the waitlist and we’ll let you know when a place opens up.</p>
-              <p>Set a reminder or add the game to your calendar. If the venue changes, check your club’s announcements or ask in the chat.</p>
-              <p>At participating clubs, pay in the app or use your club credits. After the game, catch up on scores, results and your DUPR rating.</p>
+            <ul className="mt-8 grid gap-6">
+              {playerBenefits.map(({ icon: Icon, heading: title, copy }) => (
+                <li key={title} className="flex gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#C8FF2E]">
+                    <Icon aria-hidden size={21} />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold">{title}</h3>
+                    <p className="mt-1 leading-6 text-[#44494e]">{copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <a href="/features#cancellations" className={underline + ' mt-6 inline-flex min-h-11 items-center font-medium'}>
+              How cancellations and waitlists work
+            </a>
+          </div>
+          <div className="relative isolate grid place-items-center overflow-hidden rounded-[2rem] bg-[#CBF668] py-8">
+            <div aria-hidden className="absolute -z-10 h-[76%] w-[150%] -rotate-12 border-4 border-white/65">
+              <div className="mx-auto h-full w-[32%] border-x-4 border-white/65" />
+              <div className="absolute inset-x-0 top-1/2 border-t-4 border-white/65" />
             </div>
-          </section>
-          <section id="clubs">
-            <h2 className={heading}>Less admin. More pickleball.</h2>
-            <div className="mt-6 max-w-md space-y-5 text-lg leading-relaxed text-[#44494e]">
-              <p>Run a weekly social or a one-off game. Set booking rules, approve members and share the work with other club admins.</p>
-              <p>When someone cancels, the waitlist moves on automatically. Check attendance, payments and credits without chasing replies in a group chat.</p>
-              <p>Let everyone know about a wet weather cancellation or share a photo from the weekend in your club feed.</p>
-              <a href="#pricing" className={underline + ' inline-block font-semibold text-[#101214]'}>Compare club plans</a>
-            </div>
-          </section>
+            <Screen name="booking-confirmed" alt="Book a Dink booking confirmation with game time and venue" />
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section id="clubs" className={wrap + ' grid gap-8 py-16 md:grid-cols-2 md:gap-16 lg:py-24'}>
+        <div>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#52682B]">For clubs</p>
+          <h2 className={heading}>Less admin. More pickleball.</h2>
+        </div>
+        <div className="max-w-md space-y-5 text-lg leading-relaxed text-[#44494e]">
+          <p>Run a weekly social or a one-off game. Set booking rules, approve members and share the work with other club admins.</p>
+          <p>When someone cancels, the waitlist moves on automatically. Check attendance, payments and credits without chasing replies in a group chat.</p>
+          <p>Let everyone know about a wet weather cancellation or share a photo from the weekend in your club feed.</p>
+          <a href="#pricing" className={underline + ' inline-block font-semibold text-[#101214]'}>Compare club plans</a>
+        </div>
+      </section>
 
       <section id="features" className="bg-[#101214] text-white">
         <div id="how-it-works" className={wrap + ' scroll-mt-24 grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-28'}>

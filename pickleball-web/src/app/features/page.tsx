@@ -1,3 +1,4 @@
+import { playerBenefits } from '@/components/marketing/playerBenefits';
 import type { Metadata } from 'next';
 import {
   ArrowDown, ArrowDownRight, BellRing, CheckCircle2, Clock3, CreditCard,
@@ -20,14 +21,7 @@ export const metadata: Metadata = {
 type Feature = { icon: LucideIcon; heading: string; copy: string };
 
 const players: Feature[] = [
-  {
-    icon: BellRing, heading: 'Know when a spot opens',
-    copy: 'Join a full game’s waitlist. With push alerts on, we’ll send a notification as soon as a spot opens. Spots are first come, first served.',
-  },
-  {
-    icon: CreditCard, heading: 'Book and pay upfront',
-    copy: 'Book and pay in the app. If plans change, cancel your booking and get automatic club credit when eligible.',
-  },
+  ...playerBenefits,
   {
     icon: Trophy, heading: 'Track your progress',
     copy: 'Log your DUPR rating on your profile, follow your rating history and see the achievements you’ve earned.',
