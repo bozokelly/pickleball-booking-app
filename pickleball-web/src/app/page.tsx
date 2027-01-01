@@ -1,5 +1,5 @@
 import { playerBenefits } from '@/components/marketing/playerBenefits';
-import { PublicNav } from '@/components/marketing/PublicSite';
+import { CourtBackdrop, PhoneMockup, PublicNav } from '@/components/marketing/PublicSite';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ProductFilm } from '@/components/ProductFilm';
@@ -92,27 +92,27 @@ export default function MarketingHomePage() {
               How cancellations and waitlists work
             </a>
           </div>
-          <div className="relative isolate grid place-items-center overflow-hidden rounded-[2rem] bg-[#CBF668] py-8">
-            <div aria-hidden className="absolute -z-10 h-[76%] w-[150%] -rotate-12 border-4 border-white/65">
-              <div className="mx-auto h-full w-[32%] border-x-4 border-white/65" />
-              <div className="absolute inset-x-0 top-1/2 border-t-4 border-white/65" />
-            </div>
-            <Screen name="booking-confirmed" alt="Book a Dink booking confirmation with game time and venue" />
-          </div>
+          <CourtBackdrop>
+            <PhoneMockup image="/images/app/games-map.webp" alt="Explore Nearby showing game pins around Baldivis and available spots at Mike Barnett Sports Complex" className="w-[min(62vw,16rem)]" />
+          </CourtBackdrop>
         </div>
       </section>
 
-      <section id="clubs" className={wrap + ' grid gap-8 py-16 md:grid-cols-2 md:gap-16 lg:py-24'}>
+      <section id="clubs" className={wrap + ' grid items-center gap-10 py-12 md:grid-cols-[1.2fr_1fr] md:gap-12 lg:gap-20 lg:py-20'}>
         <div>
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#52682B]">For clubs</p>
           <h2 className={heading}>Less admin. More pickleball.</h2>
+          <div className="mt-6 max-w-lg space-y-5 text-lg leading-relaxed text-[#44494e]">
+            <p><strong className="font-semibold text-[#101214]">Put your club on the map.</strong> Locals and visiting players can find your club in Explore Map, see where you play and browse your upcoming games.</p>
+            <p>Run a weekly social or a one-off game. Set booking rules, approve members and share the work with other club admins.</p>
+            <p>When someone cancels, the waitlist moves on automatically. Check attendance, payments and credits without chasing replies in a group chat.</p>
+            <p>Let everyone know about a wet weather cancellation or share a photo from the weekend in your club feed.</p>
+            <a href="#pricing" className={underline + ' inline-block font-semibold text-[#101214]'}>Compare club plans</a>
+          </div>
         </div>
-        <div className="max-w-md space-y-5 text-lg leading-relaxed text-[#44494e]">
-          <p>Run a weekly social or a one-off game. Set booking rules, approve members and share the work with other club admins.</p>
-          <p>When someone cancels, the waitlist moves on automatically. Check attendance, payments and credits without chasing replies in a group chat.</p>
-          <p>Let everyone know about a wet weather cancellation or share a photo from the weekend in your club feed.</p>
-          <a href="#pricing" className={underline + ' inline-block font-semibold text-[#101214]'}>Compare club plans</a>
-        </div>
+        <CourtBackdrop club>
+          <PhoneMockup image="/images/app/club-map.webp" alt="South Metro Pickleball on the Warnbro map with directions and a link to view the club" className="w-[min(62vw,16rem)]" />
+        </CourtBackdrop>
       </section>
 
       <section id="features" className="bg-[#101214] text-white">

@@ -40,27 +40,19 @@ export function PublicNav({ features = false }: { features?: boolean }) {
   );
 }
 
-export function PhoneMockup({
-  image,
-  alt,
-  className,
-  priority = false,
-}: {
-  image: string;
-  alt: string;
-  className: string;
-  priority?: boolean;
-}) {
+export function CourtBackdrop({ club = false, children }: { club?: boolean; children: React.ReactNode }) {
   return (
-    <div className={className}>
-      <div className="rounded-[2.4rem] border-[10px] border-[#101214] bg-[#101214] shadow-[0_30px_90px_rgba(16,18,20,0.28)]">
-        <div className="overflow-hidden rounded-[1.75rem] bg-white">
-          <Image src={image} alt={alt} width={1179} height={2556} priority={priority} className="h-auto w-full" sizes="(min-width: 1024px) 300px, 55vw" />
-        </div>
+    <div className={`relative isolate grid place-items-center overflow-hidden rounded-[2rem] py-8 ${club ? 'bg-[#FFB092]' : 'bg-[#CBF668]'}`}>
+      <div aria-hidden className="absolute -z-10 h-[76%] w-[150%] -rotate-12 border-4 border-white/65">
+        <div className="mx-auto h-full w-[32%] border-x-4 border-white/65" />
+        <div className="absolute inset-x-0 top-1/2 border-t-4 border-white/65" />
       </div>
+      {children}
     </div>
   );
 }
+
+export { PhoneMockup } from './PhoneMockup';
 
 export function SiteFooter() {
   const year = new Date().getFullYear();

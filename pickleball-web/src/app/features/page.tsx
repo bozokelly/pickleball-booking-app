@@ -1,10 +1,11 @@
+import { OrganiserCarousel } from '@/components/marketing/OrganiserCarousel';
 import { playerBenefits } from '@/components/marketing/playerBenefits';
 import type { Metadata } from 'next';
 import {
   ArrowDown, ArrowDownRight, BellRing, CheckCircle2, Clock3, CreditCard,
   LayoutDashboard, MessageCircle, Shuffle, Trophy, XCircle, type LucideIcon,
 } from 'lucide-react';
-import { PhoneMockup, PublicNav, SiteFooter } from '@/components/marketing/PublicSite';
+import { CourtBackdrop, PhoneMockup, PublicNav, SiteFooter } from '@/components/marketing/PublicSite';
 
 const title = 'Pickleball features for players and club organisers | Book a Dink';
 const description = 'Explore pay-to-play bookings, waitlist alerts, cancellation credits, DUPR Fusion draws and match results for your pickleball club.';
@@ -70,18 +71,13 @@ function Audience({ club = false }: { club?: boolean }) {
           ))}
         </ul>
       </div>
-      <div className={`relative isolate grid place-items-center overflow-hidden rounded-[2rem] py-8 ${club ? 'bg-[#FFB092]' : 'bg-[#CBF668]'}`}>
-        <div aria-hidden className="absolute -z-10 h-[76%] w-[150%] -rotate-12 border-4 border-white/65">
-          <div className="mx-auto h-full w-[32%] border-x-4 border-white/65" />
-          <div className="absolute inset-x-0 top-1/2 border-t-4 border-white/65" />
-        </div>
-        <PhoneMockup
-          image={club ? '/images/app/manage-club.png' : '/images/app/booking-confirmed.png'}
-          alt={club ? 'Club menu with game, member and settings controls' : 'Player booking confirmation'}
-          className="w-[180px] sm:w-[230px] lg:w-[258px]"
-          priority={!club}
-        />
-      </div>
+      <CourtBackdrop club={club}>
+        {club ? <OrganiserCarousel /> : (
+          <PhoneMockup image="/images/app/booking-credits.webp"
+            alt="Confirmed booking at Baldivis Indoor Sports Complex paid with club credits, with Directions and Add to Calendar"
+            className="w-[180px] sm:w-[230px] lg:w-[258px]" priority />
+        )}
+      </CourtBackdrop>
     </section>
   );
 }
