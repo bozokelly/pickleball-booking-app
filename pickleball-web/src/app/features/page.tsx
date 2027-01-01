@@ -44,7 +44,7 @@ const organisers: Feature[] = [
   },
   {
     icon: Shuffle, heading: 'Generate Play with DUPR Fusion',
-    copy: 'DUPR Fusion uses player ratings and round results to balance teams, vary partners and share rest breaks fairly. You can also run Random Play, Round Robin, King of the Court or DUPR King of the Court, or list a casual Open Play session.',
+    copy: 'Planned for launch on iPhone and iPad, DUPR Fusion uses ratings and results to balance teams, vary partners and share rest breaks. Android players can view the results. You can also run Random Play, Round Robin, King of the Court or DUPR King of the Court, or list a casual Open Play session.',
   },
   {
     icon: Trophy, heading: 'Record match results',

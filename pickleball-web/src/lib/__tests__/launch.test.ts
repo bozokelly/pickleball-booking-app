@@ -11,7 +11,7 @@ const submit = (data: object) => POST(new Request('https://qa.vercel.app/api/wai
 function preview() {
   vi.stubEnv('VERCEL_ENV','preview');
   vi.stubEnv('VERCEL_URL','qa.vercel.app');
-  vi.stubEnv('VERCEL_GIT_COMMIT_REF','fix/club-sharing-certification');
+  vi.stubEnv('VERCEL_GIT_COMMIT_REF','codex/retire-web-admin-fusion');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','https://komwltpztncxkfihxlfk.supabase.co');
   vi.stubEnv('WAITLIST_STAGING_SERVICE_ROLE_KEY','synthetic');
 }
@@ -55,4 +55,34 @@ it('rejects mixed environments and never falls back to Production credentials', 
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','https://vdhwptzngjguluxcbzsi.supabase.co');
   expect((await submit(body)).status).toBe(503);
   expect(rpc).not.toHaveBeenCalled();
+});
+
+it.each(['fix/club-sharing-certification', 'main', '', 'codex/retire-web-admin-fusion-copy'])(
+  'refuses registration on other Preview refs including %s', async branch => {
+    preview();
+    vi.stubEnv('VERCEL_GIT_COMMIT_REF', branch);
+    expect((await submit(body)).status).toBe(503);
+    expect(rpc).not.toHaveBeenCalled();
+  },
+);
+
+it('rejects a Preview host even with Production environment variables', async () => {
+  vi.stubEnv('VERCEL_ENV', 'production');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://vdhwptzngjguluxcbzsi.supabase.co');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'synthetic');
+  expect((await submit(body)).status).toBe(503);
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it.each([
+  [{ error: { code: '22023' } }, 400],
+  [{ error: { code: 'P0001' } }, 503],
+  [{ data: null }, 503],
+] as const)('handles unexpected and rejected database results safely', async (result, status) => {
+  preview();
+  rpc.mockResolvedValue(result);
+  const response = await submit(body);
+  expect(response.status).toBe(status);
+  expect(response.headers.get('Cache-Control')).toBe('no-store');
+  expect(await response.text()).not.toMatch(/TEST@example|synthetic|22023|P0001/i);
 });

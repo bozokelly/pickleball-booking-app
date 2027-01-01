@@ -38,6 +38,8 @@ describe('Public features page', () => {
     expect(html).toContain('Late cancellation');
     expect(html).toContain('another player pays for your spot');
     expect(html).toContain('forfeit the booking cost');
+    expect(html).toContain('Planned for launch on iPhone and iPad');
+    expect(html).toContain('Android players can view the results.');
     expect(html).toContain('DUPR-compatible CSV for manual upload');
     expect(html).toContain('Book a Dink is an independent platform and is not affiliated with or endorsed by DUPR.');
   });
