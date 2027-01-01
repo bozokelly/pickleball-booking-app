@@ -1,3 +1,5 @@
+import { playerBenefits } from '@/components/marketing/playerBenefits';
+import { CourtBackdrop, PhoneMockup, PublicNav } from '@/components/marketing/PublicSite';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ProductFilm } from '@/components/ProductFilm';
@@ -45,23 +47,8 @@ export default function MarketingHomePage() {
   const android = getGooglePlayUrl();
   const waiting = apple.startsWith('/') && android.startsWith('/');
   return (
-    <main className="bg-[#FBF6EC] text-[#101214] [&_section]:scroll-mt-6">
-      <header className={wrap + ' flex min-h-20 items-center justify-between gap-3'}>
-        <Link href="/" aria-label="Book a Dink home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <Image src="/images/app/bookadink-app-icon-192.png" alt="" width={38} height={38} className="rounded-[10px]" />
-          <span className="hidden min-[460px]:inline">Book a Dink</span>
-        </Link>
-        <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6 text-sm font-medium lg:gap-9 [&_a:hover]:underline">
-          <Link href="/features" className="inline-flex min-h-11 items-center">Features</Link>
-          <a className="hidden md:block" href="#players">For players</a>
-          <a className="hidden md:block" href="#clubs">For clubs</a>
-          <a className="hidden sm:block" href="#pricing">Pricing</a>
-          <a className="hidden lg:block" href="#contact">Contact</a>
-          <Link href={waiting ? '/waitlist' : '#download'} className="rounded-full bg-[#C8FF2E] px-4 py-3 font-semibold">
-            {waiting ? 'Join waitlist' : 'Get the app'}
-          </Link>
-        </nav>
-      </header>
+    <main className="bg-[#FBF6EC] text-[#101214] [&_section]:scroll-mt-6 md:[&_section]:scroll-mt-24">
+      <PublicNav />
 
       <section className={wrap + ' grid items-center gap-12 pt-12 pb-16 md:grid-cols-[1.15fr_1fr] md:gap-6 md:py-20'}>
         <div>
@@ -83,30 +70,53 @@ export default function MarketingHomePage() {
           className="h-auto w-full max-w-[26rem] justify-self-center rounded-3xl" />
       </section>
 
-      <div className="bg-white">
-        <div className={wrap + ' grid gap-12 py-16 md:grid-cols-2 md:gap-16 lg:py-28'}>
-          <section id="players">
+      <section id="players" aria-labelledby="players-card" className="bg-white">
+        <div className={wrap + ' grid items-center gap-10 py-12 md:grid-cols-[1fr_1.2fr] md:gap-12 lg:gap-20 lg:py-20'}>
+          <div className="md:order-last">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#52682B]">For players</p>
             <h2 id="players-card" className={heading}>Find your next game.</h2>
-            <div className="mt-6 max-w-md space-y-5 text-lg leading-relaxed text-[#44494e]">
-              <p>Browse nearby games, check the time and venue, then book your spot. If the session’s full, join the waitlist and we’ll let you know when a place opens up.</p>
-              <p>Set a reminder or add the game to your calendar. If the venue changes, check your club’s announcements or ask in the chat.</p>
-              <p>At participating clubs, pay in the app or use your club credits. After the game, catch up on scores, results and your DUPR rating.</p>
-            </div>
-          </section>
-          <section id="clubs">
-            <h2 className={heading}>Less admin. More pickleball.</h2>
-            <div className="mt-6 max-w-md space-y-5 text-lg leading-relaxed text-[#44494e]">
-              <p>Run a weekly social or a one-off game. Set booking rules, approve members and share the work with other club admins.</p>
-              <p>When someone cancels, the waitlist moves on automatically. Check attendance, payments and credits without chasing replies in a group chat.</p>
-              <p>Let everyone know about a wet weather cancellation or share a photo from the weekend in your club feed.</p>
-              <a href="#pricing" className={underline + ' inline-block font-semibold text-[#101214]'}>Compare club plans</a>
-            </div>
-          </section>
+            <ul className="mt-8 grid gap-6">
+              {playerBenefits.map(({ icon: Icon, heading: title, copy }) => (
+                <li key={title} className="flex gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#C8FF2E]">
+                    <Icon aria-hidden size={21} />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold">{title}</h3>
+                    <p className="mt-1 leading-6 text-[#44494e]">{copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <a href="/features#cancellations" className={underline + ' mt-6 inline-flex min-h-11 items-center font-medium'}>
+              How cancellations and waitlists work
+            </a>
+          </div>
+          <CourtBackdrop>
+            <PhoneMockup image="/images/app/games-map.webp" alt="Explore Nearby showing game pins around Baldivis and available spots at Mike Barnett Sports Complex" className="w-[min(62vw,16rem)]" />
+          </CourtBackdrop>
         </div>
-      </div>
+      </section>
+
+      <section id="clubs" className={wrap + ' grid items-center gap-10 py-12 md:grid-cols-[1.2fr_1fr] md:gap-12 lg:gap-20 lg:py-20'}>
+        <div>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#52682B]">For clubs</p>
+          <h2 className={heading}>Less admin. More pickleball.</h2>
+          <div className="mt-6 max-w-lg space-y-5 text-lg leading-relaxed text-[#44494e]">
+            <p><strong className="font-semibold text-[#101214]">Put your club on the map.</strong> Locals and visiting players can find your club in Explore Map, see where you play and browse your upcoming games.</p>
+            <p>Run a weekly social or a one-off game. Set booking rules, approve members and share the work with other club admins.</p>
+            <p>When someone cancels, the waitlist moves on automatically. Check attendance, payments and credits without chasing replies in a group chat.</p>
+            <p>Let everyone know about a wet weather cancellation or share a photo from the weekend in your club feed.</p>
+            <a href="#pricing" className={underline + ' inline-block font-semibold text-[#101214]'}>Compare club plans</a>
+          </div>
+        </div>
+        <CourtBackdrop club>
+          <PhoneMockup image="/images/app/club-map.webp" alt="South Metro Pickleball on the Warnbro map with directions and a link to view the club" className="w-[min(62vw,16rem)]" />
+        </CourtBackdrop>
+      </section>
 
       <section id="features" className="bg-[#101214] text-white">
-        <div id="how-it-works" className={wrap + ' grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-28'}>
+        <div id="how-it-works" className={wrap + ' scroll-mt-24 grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-28'}>
           <div>
             <h2 className={heading}>Your club, at a glance.</h2>
             <ol className="mt-9 space-y-6">
@@ -144,7 +154,7 @@ export default function MarketingHomePage() {
             </article>
           ))}
         </div>
-        <div id="contact" className="mt-12 border-t border-black/15 pt-6 leading-8">
+        <div id="contact" className="scroll-mt-24 mt-12 border-t border-black/15 pt-6 leading-8">
           Moving an existing club? <a href="mailto:support@bookadink.com?subject=I%20run%20a%20pickleball%20club" className={underline}>Ask us about getting started</a> or{' '}
           <a href="mailto:support@bookadink.com?subject=Book%20a%20Dink%20sales%20enquiry" className={underline}>contact sales</a>.
         </div>

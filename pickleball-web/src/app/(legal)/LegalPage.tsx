@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { PublicNav } from '@/components/marketing/PublicSite';
 import Link from 'next/link';
 import type { LegalSection } from './legalContent';
 import { accountDeletionSections, contactEmail, lastUpdated } from './legalContent';
@@ -12,23 +12,7 @@ type LegalPageProps = {
 export function LegalPage({ title, intro, sections }: LegalPageProps) {
   return (
     <main id="top" className="[overflow-wrap:anywhere] min-h-screen bg-[#FBF6EC] text-[#101214]">
-      <nav className="sticky top-0 z-10 border-b border-[#101214]/10 bg-[#FBF6EC]/86 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-5xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="Book a Dink home" className="flex items-center gap-3">
-            <Image src="/images/app/bookadink-app-icon.png" alt="" width={44} height={44} className="rounded-xl shadow-sm" />
-            <div className="leading-tight">
-              <p className="text-base font-semibold">Book a Dink</p>
-              <p className="text-xs font-medium text-[#5D6470]">Pickleball, organised</p>
-            </div>
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex h-11 items-center justify-center rounded-2xl border border-[#101214]/10 bg-white px-4 text-sm font-semibold text-[#101214] shadow-sm transition hover:border-[#101214]/25"
-          >
-            Back home
-          </Link>
-        </div>
-      </nav>
+      <PublicNav />
 
       <section className="mx-auto max-w-3xl px-5 pb-28 pt-12 sm:px-8 sm:pt-16">
         <div className="mb-8 border-b border-[#101214]/10 pb-8 sm:mb-10 sm:pb-10">

@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const staging = process.env.VERCEL_ENV === 'preview';
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '');
   const expected = staging ? 'komwltpztncxkfihxlfk' : 'vdhwptzngjguluxcbzsi';
-  const allowed = staging ? process.env.VERCEL_GIT_COMMIT_REF === 'fix/club-sharing-certification'
+  const allowed = staging ? process.env.VERCEL_GIT_COMMIT_REF === 'codex/retire-web-admin-fusion'
     : process.env.VERCEL_ENV === 'production' && isProductionBillingReturnHost(request.headers.get('host'));
   const serviceRoleKey = staging ? process.env.WAITLIST_STAGING_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!allowed || !serviceRoleKey || url !== 'https://' + expected + '.supabase.co') {

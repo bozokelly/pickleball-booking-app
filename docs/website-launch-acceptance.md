@@ -1,6 +1,14 @@
 # Website launch controls
 
-## Candidate and protections
+## Wave 1 · 1 January 2027
+
+Use #15 only. Earlier branch and schema instructions below are historical. Keep both main deployment holds and the Next.js build guard in place. The only permitted Preview ref for registration is `codex/retire-web-admin-fusion`. Scope WAITLIST_STAGING_SERVICE_ROLE_KEY to that protected branch only, with the Staging project URL and public key. Remove the obsolete branch binding once verified. Never supply the Production service key to Preview.
+
+Local route tests cover the renamed ref, denied refs, project and host mismatch, consent, duplicate and dependency failure. The Staging service-role RPC accepted one synthetic signup, persisted launch-v1 consent, rejected missing consent and throttled the sixth attempt. Verify through the protected deployment as well. Check /support, /privacy, /terms, /account-deletion, /waitlist, both share paths and the retired admin paths. Confirm both store flags remain off. Do not infer missing tables from historical migration IDs. Verify the existing Production schema and permissions before any changes.
+
+Require approval to merge #15 with publication held. Require separate approval to release the build and deployment guards, verify the approved revision and Production environment, and promote to the public domains. Keep delivery off for legacy registrations without consent. Confirm signups, public navigation and signed link associations after promotion. Roll back by restoring the previous verified deployment alias with retired endpoints blocked at the host. Freeze registrations if the former version cannot preserve consent, retain records and repair forward. Restore the publication holds before further changes. Do not revert schema or enable app distribution as part of this action.
+
+## Historical candidate and protections
 
 Web #8 builds on 63d10445 with the exact package.json and package-lock.json from #10 at a89e3d86, including #9 at 37249b20. Compare both files byte for byte before acceptance. No PR is merged by this integration. Review one combined diff. Keep the previous deployment pinned by native 33/25. The only authorised Preview branch is fix/club-sharing-certification. Require Vercel authentication and noindex. Do not promote a Preview to Production.
 

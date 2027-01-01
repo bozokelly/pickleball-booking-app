@@ -26,11 +26,9 @@ const typeConfig: Record<string, { icon: typeof Bell; color: string }> = {
 function getNotificationHref(n: Notification): string | null {
   switch (n.type) {
     case 'membership_request':
-      return n.reference_id ? `/dashboard/admin/club/${n.reference_id}/members` : null;
     case 'new_game_available':
       return n.reference_id ? `/dashboard/club/${n.reference_id}` : null;
     case 'new_club_message':
-      return n.reference_id ? `/dashboard/admin/club/${n.reference_id}/messages` : null;
     case 'club_message_reply':
       return n.reference_id ? `/dashboard/club/${n.reference_id}` : null;
     case 'booking_confirmed':

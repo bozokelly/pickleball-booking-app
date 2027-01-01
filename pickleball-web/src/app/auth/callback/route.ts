@@ -6,12 +6,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get('code');
   const requestedNext = searchParams.get('next');
-  const next =
-    requestedNext &&
-    !requestedNext.startsWith('//') &&
-    (requestedNext.startsWith('/admin') || requestedNext === '/reset-password')
-      ? requestedNext
-      : '/admin';
+  const next = requestedNext === '/reset-password' ? requestedNext : '/';
 
   if (code) {
     const cookieStore = await cookies();
@@ -38,6 +33,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // If no code or exchange failed, redirect to login
-  return NextResponse.redirect(`${origin}/login`);
+  return NextResponse.redirect(`${origin}/`);
 }

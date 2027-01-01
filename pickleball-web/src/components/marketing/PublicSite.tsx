@@ -1,66 +1,58 @@
+import { getAppStoreUrl, getGooglePlayUrl } from '@/lib/publicAppMeta';
 import Image from 'next/image';
 import Link from 'next/link';
 
 const contactEmail = 'support@bookadink.com';
 export const mailto = (subject: string) => `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
 
+const navigation = [
+  ['Features', '/features'],
+  ['For players', '/#players'],
+  ['For clubs', '/#clubs'],
+  ['Pricing', '/#pricing'],
+  ['Contact', '/#contact'],
+] as const;
+
 export function PublicNav({ features = false }: { features?: boolean }) {
+  const waiting = getAppStoreUrl().startsWith('/') && getGooglePlayUrl().startsWith('/');
   return (
-    <header className="sticky top-0 z-50 border-b border-[#101214]/10 bg-[#FBF6EC]/86 backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" aria-label="Book a Dink home" className="flex items-center gap-3">
-          <Image src="/images/app/bookadink-app-icon.png" alt="" width={44} height={44} className="rounded-xl shadow-sm" priority />
-          <div className="hidden leading-tight min-[460px]:block">
-            <p className="text-base font-semibold">Book a Dink</p>
-            <p className="text-xs font-medium text-[#58616D]">Pickleball, organised</p>
-          </div>
+    <header className="z-50 border-b border-[#101214]/10 bg-[#FBF6EC]/95 backdrop-blur-xl md:sticky md:top-0">
+      <nav aria-label="Main" className="mx-auto flex min-h-20 w-full max-w-[1216px] flex-wrap items-center justify-between gap-x-3 px-4 pt-3 text-sm font-medium sm:px-10 md:px-5 md:py-2 lg:px-14">
+        <Link href="/" aria-label="Book a Dink home" className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight">
+          <Image src="/images/app/bookadink-app-icon-192.png" alt="" width={38} height={38} className="rounded-[10px]" />
+          <span className="hidden min-[360px]:inline">Book a Dink</span>
         </Link>
-        <nav className="ml-auto mr-3 flex items-center gap-7 text-sm font-semibold text-[#58616D] lg:mx-0" aria-label="Public navigation">
-          <Link href="/waitlist" className="hidden transition hover:text-[#101214] lg:inline">Waitlist</Link>
-          <Link
-            href="/features"
-            aria-current={features ? 'page' : undefined}
-            className="inline-flex min-h-11 items-center transition hover:text-[#101214] aria-[current]:text-[#101214] aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-4"
-          >
-            Features
-          </Link>
-          <Link href="/#players" className="hidden transition hover:text-[#101214] lg:inline">For Players</Link>
-          <Link href="/#clubs" className="hidden transition hover:text-[#101214] lg:inline">For Clubs</Link>
-          <Link href="/#pricing" className="hidden transition hover:text-[#101214] lg:inline">Pricing</Link>
-          <Link href="/#contact" className="hidden transition hover:text-[#101214] lg:inline">Contact</Link>
-        </nav>
-        <a
-          href={mailto('Book a Dink club demo')}
-          className="inline-flex h-11 items-center justify-center rounded-2xl bg-[#101214] px-3 sm:px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-black"
-        >
-          Book club demo
-        </a>
-      </div>
+        <div className="order-last flex w-full flex-wrap items-center justify-between gap-x-2 text-xs min-[390px]:text-sm md:order-none md:ml-auto md:w-auto md:justify-end md:gap-x-4 lg:gap-x-9">
+          {navigation.map(([label, href]) => (
+            <a key={href} href={href}
+              aria-current={features && href === '/features' ? 'page' : undefined}
+              className="inline-flex min-h-11 items-center whitespace-nowrap underline-offset-4 hover:underline aria-[current]:underline aria-[current]:decoration-2">
+              {label}
+            </a>
+          ))}
+        </div>
+        <Link href={waiting ? '/waitlist' : '/#download'}
+          className="inline-flex min-h-11 items-center rounded-full bg-[#C8FF2E] px-4 font-semibold text-[#101214] hover:underline md:ml-1 lg:ml-6">
+          {waiting ? 'Join waitlist' : 'Get the app'}
+        </Link>
+      </nav>
     </header>
   );
 }
 
-export function PhoneMockup({
-  image,
-  alt,
-  className,
-  priority = false,
-}: {
-  image: string;
-  alt: string;
-  className: string;
-  priority?: boolean;
-}) {
+export function CourtBackdrop({ club = false, children }: { club?: boolean; children: React.ReactNode }) {
   return (
-    <div className={className}>
-      <div className="rounded-[2.4rem] border-[10px] border-[#101214] bg-[#101214] shadow-[0_30px_90px_rgba(16,18,20,0.28)]">
-        <div className="overflow-hidden rounded-[1.75rem] bg-white">
-          <Image src={image} alt={alt} width={1179} height={2556} priority={priority} className="h-auto w-full" sizes="(min-width: 1024px) 300px, 55vw" />
-        </div>
+    <div className={`relative isolate grid place-items-center overflow-hidden rounded-[2rem] py-8 ${club ? 'bg-[#FFB092]' : 'bg-[#CBF668]'}`}>
+      <div aria-hidden className="absolute -z-10 h-[76%] w-[150%] -rotate-12 border-4 border-white/65">
+        <div className="mx-auto h-full w-[32%] border-x-4 border-white/65" />
+        <div className="absolute inset-x-0 top-1/2 border-t-4 border-white/65" />
       </div>
+      {children}
     </div>
   );
 }
+
+export { PhoneMockup } from './PhoneMockup';
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -95,12 +87,14 @@ export function SiteFooter() {
           links={[
             ['Contact', '/#contact'],
             ['Club enquiries', mailto('Book a Dink club enquiry')],
+            ['Book club demo', mailto('Book a Dink club demo')],
             [contactEmail, `mailto:${contactEmail}`],
           ]}
         />
         <FooterGroup
           title="Support"
           links={[
+            ['Get help', '/support'],
             ['Privacy Policy', '/privacy'],
             ['Terms of Service', '/terms'],
             ['Account deletion', '/account-deletion'],
@@ -128,9 +122,9 @@ function FooterGroup({ title, links }: { title: string; links: [string, string][
       <ul className="mt-4 space-y-3">
         {links.map(([label, href]) => (
           <li key={label}>
-            <Link href={href} className="text-sm font-medium text-[#4D5662] transition hover:text-[#101214]">
+            <a href={href} className="text-sm font-medium text-[#4D5662] transition hover:text-[#101214]">
               {label}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

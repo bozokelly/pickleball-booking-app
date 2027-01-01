@@ -7,7 +7,7 @@ describe('club sharing', () => {
   it('uses the production canonical URL', () => {
     vi.stubEnv('VERCEL_ENV', 'production');
     expect(getClubUniversalLink('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'))
-      .toBe('https://bookadink.app/c/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+      .toBe('https://www.bookadink.com/c/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
   });
   it('offers app opening and both store destinations without creating membership', () => {
     const page = readFileSync('src/app/club/[id]/page.tsx', 'utf8');

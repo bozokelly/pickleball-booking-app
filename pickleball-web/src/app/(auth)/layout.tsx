@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (initialized && session) {
-      router.replace('/admin');
+      router.replace('/');
     }
   }, [initialized, session, router]);
 

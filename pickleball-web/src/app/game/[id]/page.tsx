@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { createPublicServerSupabase } from '@/lib/supabaseServerPublic';
-import { previewShareOrigin, requireShareBackend, getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getSiteOrigin } from '@/lib/publicAppMeta';
+import { previewShareOrigin, requireShareBackend, getAppleItunesMeta, getAppStoreUrl, getGooglePlayUrl, getGameUniversalLink, getSiteOrigin } from '@/lib/publicAppMeta';
 
 type GamePublicData = {
   id: string;
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const preview = previewShareOrigin();
   const siteOrigin = preview ?? getSiteOrigin();
-  const shareUrl = `${preview ?? 'https://bookadink.com'}/games/${normalizedId}`;
+  const shareUrl = getGameUniversalLink(normalizedId);
   const title = game ? `${game.title} at ${game.club_name} — Book a Dink` : 'Game — Book a Dink';
   const description = game
     ? `${game.game_format.replace(/_/g, ' ')} game${time ? ' on ' + time : ''} at ${game.club_name}.`
@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title,
     description,
+    alternates: { canonical: shareUrl },
     openGraph: {
       title,
       description,
