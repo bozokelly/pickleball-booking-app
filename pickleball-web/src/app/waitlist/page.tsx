@@ -1,7 +1,6 @@
+import { PublicNav } from '@/components/marketing/PublicSite';
 import { previewShareOrigin } from '@/lib/publicAppMeta';
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
 
 export const metadata: Metadata = {
@@ -26,13 +25,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
   const { device } = await searchParams;
   return (
     <main className="min-h-screen bg-[#FBF6EC] text-[#101214]">
-      <header className="mx-auto flex min-h-20 max-w-[1216px] items-center justify-between px-5 sm:px-10 lg:px-14">
-        <Link href="/" aria-label="Book a Dink home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <Image src="/images/app/bookadink-app-icon-192.png" alt="" width={38} height={38} className="rounded-[10px]" />
-          Book a Dink
-        </Link>
-        <Link href="/" className="py-3 text-sm font-medium hover:underline">Back home</Link>
-      </header>
+      <PublicNav />
       <section className="mx-auto grid max-w-xl items-start gap-9 px-5 py-8 sm:px-10 lg:max-w-[1120px] lg:grid-cols-2 lg:gap-20 lg:py-24">
         <div className="lg:pt-12">
           <h1 className="text-5xl leading-[1.02] font-semibold tracking-[-.055em] text-balance lg:text-7xl">Join the waitlist.</h1>

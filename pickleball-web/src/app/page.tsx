@@ -1,3 +1,4 @@
+import { PublicNav } from '@/components/marketing/PublicSite';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ProductFilm } from '@/components/ProductFilm';
@@ -45,23 +46,8 @@ export default function MarketingHomePage() {
   const android = getGooglePlayUrl();
   const waiting = apple.startsWith('/') && android.startsWith('/');
   return (
-    <main className="bg-[#FBF6EC] text-[#101214] [&_section]:scroll-mt-6">
-      <header className={wrap + ' flex min-h-20 items-center justify-between gap-3'}>
-        <Link href="/" aria-label="Book a Dink home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <Image src="/images/app/bookadink-app-icon-192.png" alt="" width={38} height={38} className="rounded-[10px]" />
-          <span className="hidden min-[460px]:inline">Book a Dink</span>
-        </Link>
-        <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6 text-sm font-medium lg:gap-9 [&_a:hover]:underline">
-          <Link href="/features" className="inline-flex min-h-11 items-center">Features</Link>
-          <a className="hidden md:block" href="#players">For players</a>
-          <a className="hidden md:block" href="#clubs">For clubs</a>
-          <a className="hidden sm:block" href="#pricing">Pricing</a>
-          <a className="hidden lg:block" href="#contact">Contact</a>
-          <Link href={waiting ? '/waitlist' : '#download'} className="rounded-full bg-[#C8FF2E] px-4 py-3 font-semibold">
-            {waiting ? 'Join waitlist' : 'Get the app'}
-          </Link>
-        </nav>
-      </header>
+    <main className="bg-[#FBF6EC] text-[#101214] [&_section]:scroll-mt-6 md:[&_section]:scroll-mt-24">
+      <PublicNav />
 
       <section className={wrap + ' grid items-center gap-12 pt-12 pb-16 md:grid-cols-[1.15fr_1fr] md:gap-6 md:py-20'}>
         <div>
@@ -106,7 +92,7 @@ export default function MarketingHomePage() {
       </div>
 
       <section id="features" className="bg-[#101214] text-white">
-        <div id="how-it-works" className={wrap + ' grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-28'}>
+        <div id="how-it-works" className={wrap + ' scroll-mt-24 grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-28'}>
           <div>
             <h2 className={heading}>Your club, at a glance.</h2>
             <ol className="mt-9 space-y-6">
@@ -144,7 +130,7 @@ export default function MarketingHomePage() {
             </article>
           ))}
         </div>
-        <div id="contact" className="mt-12 border-t border-black/15 pt-6 leading-8">
+        <div id="contact" className="scroll-mt-24 mt-12 border-t border-black/15 pt-6 leading-8">
           Moving an existing club? <a href="mailto:support@bookadink.com?subject=I%20run%20a%20pickleball%20club" className={underline}>Ask us about getting started</a> or{' '}
           <a href="mailto:support@bookadink.com?subject=Book%20a%20Dink%20sales%20enquiry" className={underline}>contact sales</a>.
         </div>
