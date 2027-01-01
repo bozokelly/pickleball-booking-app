@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { billingReturnSecurityHeaders } from './lib/billingReturn';
 
 export async function middleware(request: NextRequest) {
+  // Retire the web command centre before session lookup, even for signed-in users.
+  const { pathname } = request.nextUrl;
+  if (pathname === '/login' || ['/admin', '/api/admin', '/dashboard/admin'].some(
+    root => pathname === root || pathname.startsWith(root + '/')
+  )) {
+    return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   // Public return page. Skip the session lookup so a Stripe redirect does not
   // depend on authentication or a Supabase round trip.
   if (request.nextUrl.pathname === '/billing/return') {
@@ -52,8 +60,6 @@ export async function middleware(request: NextRequest) {
   // updated cookies MUST be forwarded on every response — including redirects —
   // so the browser and subsequent middleware requests see the refreshed token.
   const { data: { user } } = await supabase.auth.getUser();
-  const { pathname, search } = request.nextUrl;
-  const requestedPath = `${pathname}${search || ''}`;
 
   if (process.env.NODE_ENV === 'development') {
     console.log('[middleware]', pathname, user ? 'authenticated' : 'anonymous');
@@ -67,39 +73,8 @@ export async function middleware(request: NextRequest) {
     return res;
   }
 
-  const next = request.nextUrl.searchParams.get('next');
-  const isAdminNext = next && next.startsWith('/admin') && !next.startsWith('//');
-  const isPublicAuthRoute = pathname === '/signup';
-
-  if (pathname.startsWith('/dashboard')) {
+  if (pathname.startsWith('/dashboard') || pathname === '/signup') {
     return redirectWithCookies(new URL('/', request.url));
-  }
-
-  // The public website is marketing-only. Keep login available only as the
-  // internal command-centre gate for /admin.
-  if (!user && pathname === '/login' && !isAdminNext) {
-    return redirectWithCookies(new URL('/', request.url));
-  }
-
-  if (!user && isPublicAuthRoute) {
-    return redirectWithCookies(new URL('/', request.url));
-  }
-
-  if (!user && pathname.startsWith('/admin')) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.searchParams.set('next', requestedPath);
-    return redirectWithCookies(url);
-  }
-
-  // Redirect authenticated users away from /login and /signup.
-  // Guard: next must not be a login/signup path — otherwise an authenticated
-  // user on /login?next=/login would loop forever.
-  if (user && (pathname === '/login' || pathname === '/signup')) {
-    const isNextSafe = next && next.startsWith('/') && !next.startsWith('//') &&
-                       !next.startsWith('/login') && !next.startsWith('/signup');
-    const safeNext = isNextSafe && next.startsWith('/admin') ? next : '/';
-    return redirectWithCookies(new URL(safeNext, request.url));
   }
 
   return supabaseResponse;

@@ -1,36 +1,6 @@
-import { expect, it, vi } from 'vitest';
-import { NextRequest } from 'next/server';
-import { POST } from '@/app/api/admin/account-deletion/[id]/process/route';
+import { expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { accountDeletionSections, privacySections, termsSections } from '@/app/(legal)/legalContent';
-
-const mocks = vi.hoisted(() => ({
-  auth: vi.fn(), from: vi.fn(), insert: vi.fn(), maybeSingle: vi.fn(),
-}));
-vi.mock('@/lib/adminAccess', () => ({ requireBusinessAdmin: mocks.auth }));
-vi.mock('@/lib/supabaseAdmin', () => ({ createSupabaseAdminClient: () => ({ from: mocks.from }) }));
-
-const submit = () => POST(new NextRequest('http://localhost/admin', {
-  method: 'POST', body: new FormData(),
-}), { params: Promise.resolve({ id: '12345678-1234-4123-8123-123456789012' }) });
-
-it('keeps support read-only', async () => {
-  mocks.auth.mockResolvedValue({ allowed: true, role: 'support' });
-  expect((await submit()).headers.get('location')).toContain('support_read_only');
-  expect(mocks.from).not.toHaveBeenCalled();
-});
-
-it.each([null, {}, { status: 'completed' }, { status: 'pending' }])('never reports a review as deletion for %j', async data => {
-  mocks.auth.mockResolvedValue({ allowed: true, role: 'ops', userId: 'operator' });
-  mocks.insert.mockResolvedValue({ error: null });
-  mocks.maybeSingle.mockResolvedValue({ data, error: null });
-  const query = { ...mocks, update: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
-    in: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis() };
-  mocks.from.mockReturnValue(query);
-  const response = await submit();
-  expect(query.update).toHaveBeenCalledWith({ reviewed_by: 'operator' });
-  expect(query.in).toHaveBeenCalledWith('status', ['pending', 'requires_admin_review']);
-  expect(response.headers.get('location')).toContain(data?.status === 'pending' ? 'deletionAction=reviewed' : 'deletionAction=review_failed');
-});
 
 it('discloses reuse delay, residual content, launch purpose and rights', () => {
   const deletion = accountDeletionSections.flatMap(s => s.body).join(' ');
@@ -42,11 +12,8 @@ it('discloses reuse delay, residual content, launch purpose and rights', () => {
   expect(JSON.stringify(termsSections)).toContain('Australian Consumer Law');
 });
 
-it('uses scoped contacts and disambiguates the player from a booking partner', async () => {
-  const { readFileSync } = await import('node:fs');
-  for (const file of ['components/game/ParticipantList.tsx','app/dashboard/admin/schedule-game/[id]/page.tsx']) {
-    expect(readFileSync('src/' + file,'utf8')).toContain('profile:player_profiles!bookings_user_id_fkey(');
-  }
+it('uses scoped contacts and disambiguates the player from a booking partner', () => {
+  expect(readFileSync('src/components/game/ParticipantList.tsx','utf8')).toContain('profile:player_profiles!bookings_user_id_fkey(');
   for (const file of ['stores/membershipStore.ts','app/dashboard/game/[id]/page.tsx']) {
     expect(readFileSync('src/' + file,'utf8')).toContain('profile:member_contact(');
   }

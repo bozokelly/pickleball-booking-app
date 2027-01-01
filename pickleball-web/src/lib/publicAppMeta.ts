@@ -1,5 +1,4 @@
 const DEFAULT_SITE_ORIGIN = 'https://www.bookadink.com';
-const CLUB_UNIVERSAL_LINK_ORIGIN = 'https://bookadink.app';
 
 function normalizeOrigin(origin: string): string {
   return origin.endsWith('/') ? origin.slice(0, -1) : origin;
@@ -24,7 +23,11 @@ export function requireShareBackend() {
 }
 
 export function getClubUniversalLink(clubId: string): string {
-  return `${previewShareOrigin() ?? CLUB_UNIVERSAL_LINK_ORIGIN}/c/${clubId}`;
+  return `${previewShareOrigin() ?? DEFAULT_SITE_ORIGIN}/c/${clubId}`;
+}
+
+export function getGameUniversalLink(gameId: string): string {
+  return `${previewShareOrigin() ?? DEFAULT_SITE_ORIGIN}/games/${gameId}`;
 }
 
 export function getAppStoreId(): string | null {

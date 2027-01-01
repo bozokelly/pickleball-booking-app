@@ -5,7 +5,6 @@ export default function CreateClubPage() {
     <ClubCreateForm
       title="Create a Club"
       subtitle="Start your own pickleball club and invite players to join."
-      successRoute="club"
       contactOptional
     />
   );

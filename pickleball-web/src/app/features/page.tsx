@@ -6,7 +6,7 @@ import {
 import { PhoneMockup, PublicNav, SiteFooter } from '@/components/marketing/PublicSite';
 
 const title = 'Pickleball features for players and club organisers | Book a Dink';
-const description = 'Explore pay-to-play bookings, waitlist alerts, cancellation credits, automatic draws and match results for your pickleball club.';
+const description = 'Explore pay-to-play bookings, waitlist alerts, cancellation credits, DUPR Fusion draws and match results for your pickleball club.';
 const images = ['/images/app/bookadink-app-icon.png'];
 
 export const metadata: Metadata = {
@@ -48,8 +48,8 @@ const organisers: Feature[] = [
     copy: 'Collect payment upfront to help cover court costs if players cancel. Set a deadline and automate waitlist alerts and eligible club credits.',
   },
   {
-    icon: Shuffle, heading: 'Generate the draw',
-    copy: 'Generate matchups for Random Play, Round Robin, King of the Court or DUPR King of the Court. For a more casual session, list a game as Open Play.',
+    icon: Shuffle, heading: 'Generate Play with DUPR Fusion',
+    copy: 'DUPR Fusion uses player ratings and round results to balance teams, vary partners and share rest breaks fairly. You can also run Random Play, Round Robin, King of the Court or DUPR King of the Court, or list a casual Open Play session.',
   },
   {
     icon: Trophy, heading: 'Record match results',

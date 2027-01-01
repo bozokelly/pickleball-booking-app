@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { useAuthStore } from '@/stores/authStore';
 import { useClubStore } from '@/stores/clubStore';
 import { useMembershipStore } from '@/stores/membershipStore';
-import { Home, Search, Calendar, User, Shield, Bell, LogOut, ChevronDown, ChevronUp, Users, MapPin, Settings, HelpCircle, Plus } from 'lucide-react';
+import { Home, Search, Calendar, User, Bell, LogOut, ChevronDown, ChevronUp, Users, MapPin, Settings, HelpCircle, Plus } from 'lucide-react';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { Club } from '@/types/database';
 import { supabase } from '@/lib/supabase';
@@ -139,7 +139,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const isAdmin = myAdminClubs.length > 0;
   const isClubsActive = pathname === '/dashboard/games' || pathname.startsWith('/dashboard/club/');
 
   return (
@@ -291,16 +290,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             Notifications
           </Link>
 
-          {/* Admin */}
-          {isAdmin && (
-            <Link
-              href="/dashboard/admin"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${pathname.startsWith('/dashboard/admin') ? 'bg-[#1C1C1E] text-white shadow-[0_1px_4px_rgba(0,0,0,0.15)]' : 'text-text-secondary hover:bg-[#F2F2F7] hover:text-text-primary'}`}
-            >
-              <Shield className="h-5 w-5" />
-              Admin
-            </Link>
-          )}
         </nav>
       </aside>
 
@@ -354,15 +343,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <User className={`h-6 w-6 ${pathname === '/dashboard/profile' ? 'stroke-[2.5]' : 'stroke-2'}`} />
           Profile
         </Link>
-        {isAdmin && (
-          <Link
-            href="/dashboard/admin"
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-medium min-w-[56px] ${pathname.startsWith('/dashboard/admin') ? 'text-[#1C1C1E]' : 'text-[#AEAEB2]'}`}
-          >
-            <Shield className={`h-6 w-6 ${pathname.startsWith('/dashboard/admin') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-            Admin
-          </Link>
-        )}
       </nav>
     </div>
   );

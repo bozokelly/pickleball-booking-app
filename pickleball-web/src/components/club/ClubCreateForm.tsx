@@ -10,14 +10,12 @@ import { ArrowLeft } from 'lucide-react';
 interface ClubCreateFormProps {
   title: string;
   subtitle?: string;
-  successRoute: 'club' | 'admin';
   contactOptional?: boolean;
 }
 
 export default function ClubCreateForm({
   title,
   subtitle,
-  successRoute,
   contactOptional = true,
 }: ClubCreateFormProps) {
   const router = useRouter();
@@ -57,7 +55,7 @@ export default function ClubCreateForm({
         members_only: membersOnly,
       });
       showToast('Club created!', 'success');
-      router.push(successRoute === 'club' ? `/dashboard/club/${club.id}` : '/dashboard/admin');
+      router.push(`/dashboard/club/${club.id}`);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to create club';
       showToast(message, 'error');
